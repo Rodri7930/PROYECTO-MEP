@@ -27,7 +27,8 @@
                 Sistema interno de reservas
             </p>
 
-            <form id="form-login">
+            <form id="form-login" method="post" action="/login/">
+                {% csrf_token %}
 
                 <div class="grupo-login">
                     <label for="usuario-login">Usuario</label>
@@ -55,6 +56,9 @@
                     >
                 </div>
 
+                {% if error_login %}
+                <p class="mensaje-login" role="alert">{{ error_login }}</p>
+                {% endif %}
                 <p
                     id="mensaje-login"
                     class="mensaje-login"

@@ -1,5 +1,5 @@
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     const tabla = document.getElementById("tabla-trabajos-recientes");
 
     if (!tabla) {
@@ -13,15 +13,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     let paquetes = [];
-
     try {
-        const datos = JSON.parse(
-            sessionStorage.getItem("mep_paquetes_demo") || "[]"
-        );
-
-        paquetes = Array.isArray(datos) ? datos : [];
-    } catch {
-        paquetes = [];
+        const datos = await window.mepApi("/api/paquetes/");
+        paquetes = datos.paquetes;
+    } catch (error) {
+        cuerpo.replaceChildren();
+        const celda = cuerpo.insertRow().insertCell();
+        celda.colSpan = 3;
+        celda.textContent = error.message;
+        return;
     }
 
     cuerpo.replaceChildren();

@@ -1,17 +1,10 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const botonSalir = document.getElementById("boton-salir");
-
-    if (!botonSalir) {
-        return;
-    }
-
-    botonSalir.addEventListener("click", (evento) => {
+    // El servidor invalida la sesión al recibir un POST protegido por CSRF.
+    const boton = document.getElementById("boton-salir");
+    boton?.addEventListener("click", (evento) => {
         evento.preventDefault();
-
-        // Eliminar únicamente la sesión demostrativa.
+        sessionStorage.removeItem("mep_paquetes_demo");
         sessionStorage.removeItem("mep_sesion_demo");
-
-        // Volver al inicio de sesión.
-        window.location.replace("/login/");
+        document.getElementById("form-salir")?.submit();
     });
 });

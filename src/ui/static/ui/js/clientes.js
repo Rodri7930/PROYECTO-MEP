@@ -1,112 +1,51 @@
-
-document.addEventListener("DOMContentLoaded", () => {
-    const CLAVE = "mep_paquetes_demo";
-
+document.addEventListener("DOMContentLoaded", async () => {
     const buscador = document.getElementById("buscar-cliente");
     const contador = document.getElementById("contador-clientes");
-    const tabla = document.getElementById("tabla-clientes");
-
-    if (!buscador || !contador || !tabla) {
-        return;
+    const cuerpo = document.querySelector("#tabla-clientes tbody");
+    const form = document.getElementById("form-cliente");
+    if (!buscador || !contador || !cuerpo) return;
+    let clientes = [];
+    async function cargar() {
+        try {
+            const datos = await window.mepApi("/api/clientes/todos/");
+            clientes = datos.clientes;
+            mostrar();
+        } catch (error) { contador.textContent = error.message; }
     }
-
-    const cuerpo = tabla.querySelector("tbody");
-
-    if (!cuerpo) {
-        return;
-    }
-
-    let paquetes = [];
-
-    try {
-        const datos = JSON.parse(
-            sessionStorage.getItem(CLAVE) || "[]"
-        );
-
-        paquetes = Array.isArray(datos) ? datos : [];
-    } catch {
-        paquetes = [];
-    }
-
-    // Obtener clientes de los paquetes personalizados.
-    const idsRegistrados = new Set();
-
-    const clientes = paquetes
-        .filter((paquete) => {
-            if (
-                paquete.tipo !== "Personalizado" ||
-                !paquete.cliente_referencia ||
-                !paquete.id ||
-                idsRegistrados.has(paquete.id)
-            ) {
-                return false;
-            }
-
-            idsRegistrados.add(paquete.id);
-            return true;
-        })
-        .map((paquete) => ({
-            nombre: paquete.cliente_referencia,
-            contacto: paquete.contacto_cliente || "Sin contacto",
-            paquete: paquete.nombre,
-            idPaquete: paquete.id
-        }));
-
-    function mostrarClientes(textoBusqueda = "") {
-        const busqueda = textoBusqueda.trim().toLowerCase();
-
-        const filtrados = clientes.filter((cliente) => {
-            const contenido =
-                `${cliente.nombre} ${cliente.contacto} ${cliente.paquete}`
-                    .toLowerCase();
-
-            return contenido.includes(busqueda);
-        });
-
-        cuerpo.replaceChildren();
-
+    function mostrar() {
+        const consulta = buscador.value.trim().toLowerCase();
+        const filtrados = clientes.filter(x =>
+            `${x.nombre} ${x.contacto} ${x.paquete}`.toLowerCase().includes(consulta));
         contador.textContent = `${filtrados.length} cliente(s)`;
-
-        if (filtrados.length === 0) {
-            const fila = document.createElement("tr");
-            const celda = document.createElement("td");
-
+        cuerpo.replaceChildren();
+        if (!filtrados.length) {
+            const fila = cuerpo.insertRow();
+            const celda = fila.insertCell();
             celda.colSpan = 3;
-            celda.textContent = busqueda
-                ? "No se encontraron clientes con esa búsqueda."
-                : "Todavía no hay clientes registrados.";
-
-            fila.appendChild(celda);
-            cuerpo.appendChild(fila);
-            return;
+            celda.textContent = "No se encontraron clientes registrados.";
         }
-
-        filtrados.forEach((cliente) => {
-            const fila = document.createElement("tr");
-
-            const celdaNombre = document.createElement("td");
-            celdaNombre.textContent = cliente.nombre;
-
-            const celdaContacto = document.createElement("td");
-            celdaContacto.textContent = cliente.contacto;
-
-            const celdaPaquete = document.createElement("td");
-            const enlace = document.createElement("a");
-
-            enlace.href =
-                `/reservas/resumen/?id=${encodeURIComponent(cliente.idPaquete)}`;
-
-            enlace.textContent = cliente.paquete;
-
-            celdaPaquete.appendChild(enlace);
-            fila.append(celdaNombre, celdaContacto, celdaPaquete);
-            cuerpo.appendChild(fila);
+        filtrados.forEach(x => {
+            const fila = cuerpo.insertRow();
+            fila.insertCell().textContent = x.nombre;
+            fila.insertCell().textContent = x.contacto;
+            const celda = fila.insertCell();
+            if (x.idPaquete) {
+                const enlace = document.createElement("a");
+                enlace.href = `/reservas/resumen/?id=${encodeURIComponent(x.idPaquete)}`;
+                enlace.textContent = x.paquete;
+                celda.appendChild(enlace);
+            } else celda.textContent = x.paquete;
         });
     }
-
-    buscador.addEventListener("input", () => {
-        mostrarClientes(buscador.value);
+    buscador.addEventListener("input", mostrar);
+    form?.addEventListener("submit", async evento => {
+        evento.preventDefault();
+        try {
+            const datos = new FormData(form);
+            await window.mepApi("/api/clientes/todos/", Object.fromEntries(datos));
+            form.reset();
+            await cargar();
+        } catch (error) { alert(error.message); }
     });
-
-    mostrarClientes();
+    await cargar();
 });

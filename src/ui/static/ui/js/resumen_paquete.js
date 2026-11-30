@@ -1,92 +1,43 @@
-
-document.addEventListener("DOMContentLoaded", () => {
-    const CLAVE = "mep_paquetes_demo";
-    const parametros = new URLSearchParams(window.location.search);
-    const idPaquete = parametros.get("id");
-
-    let paquetes = [];
-
+document.addEventListener("DOMContentLoaded", async () => {
+    const id = new URLSearchParams(location.search).get("id");
+    let paquete;
     try {
-        paquetes = JSON.parse(sessionStorage.getItem(CLAVE) || "[]");
-    } catch {
-        paquetes = [];
-    }
-
-    const paquete = paquetes.find(
-        (item) => item.id === idPaquete
-    );
-
-    // Activar edición según el tipo de paquete.
-
-    const botonEditar = document.getElementById("editar-desde-resumen");
-
-    if (botonEditar) {
-        const esPersonalizado = paquete.tipo === "Personalizado";
-
-        const ruta = esPersonalizado
-            ? "/reservas/personalizar/"
-            : "/reservas/nuevo/";
-
-        botonEditar.href =
-            `${ruta}?editar=${encodeURIComponent(paquete.id)}`;
-    }
-
-    const botonComparar = document.getElementById(
-         "comparar-desde-resumen"
-    );
-
-    botonComparar.href =
-        `/reservas/comparar/?id=${encodeURIComponent(paquete.id)}`;
-
+        const datos = await window.mepApi("/api/paquetes/");
+        paquete = datos.paquetes.find(p => p.id === id);
+    } catch (error) { console.error(error); }
     if (!paquete) {
         document.querySelector(".resumen-datos").hidden = true;
         document.querySelector(".resumen-proveedores").hidden = true;
         document.getElementById("error-resumen").hidden = false;
         return;
     }
-
-    function mostrar(id, valor) {
-        document.getElementById(id).textContent = valor;
-    }
-
-    mostrar("resumen-nombre", paquete.nombre);
-    mostrar("resumen-tipo", paquete.tipo);
-    mostrar("resumen-destino", paquete.destino);
-    mostrar("resumen-duracion", `${paquete.duracion} días`);
-    mostrar("resumen-pasajeros", paquete.pasajeros);
-
-    const costo = paquete.costo_objetivo;
-
-    mostrar(
-        "resumen-costo",
-        costo === null || costo === undefined
-            ? "No especificado"
-            : `USD ${Number(costo).toFixed(2)}`
-    );
-
-    const proveedores = paquete.proveedores || [];
+    const texto = (nombre, valor) => { document.getElementById(nombre).textContent = valor; };
+    texto("resumen-nombre", paquete.nombre);
+    texto("resumen-tipo", paquete.tipo);
+    texto("resumen-destino", paquete.destino);
+    texto("resumen-duracion", `${paquete.duracion} días`);
+    texto("resumen-pasajeros", paquete.pasajeros);
+    texto("resumen-costo", paquete.costo_objetivo == null ? "No especificado" : `USD ${Number(paquete.costo_objetivo).toFixed(2)}`);
+    document.getElementById("comparar-desde-resumen").href = `/reservas/comparar/?id=${encodeURIComponent(id)}`;
+    document.getElementById("editar-desde-resumen").href =
+        `${paquete.tipo === "Personalizado" ? "/reservas/personalizar/" : "/reservas/nuevo/"}?editar=${encodeURIComponent(id)}`;
     const lista = document.getElementById("lista-proveedores");
-
-    if (proveedores.length > 0) {
-        document.getElementById("mensaje-proveedores").hidden = true;
-
-        proveedores.forEach((proveedor) => {
-            const tarjeta = document.createElement("div");
-            tarjeta.className = "proveedor-resumen";
-
-            const nombre = document.createElement("strong");
-            nombre.textContent = proveedor.nombre;
-
-            const servicio = document.createElement("span");
-            servicio.textContent = proveedor.servicio;
-
-            const tarifa = document.createElement("p");
-            tarifa.textContent =
-                `Tarifa referencial: USD ${Number(proveedor.tarifa).toFixed(2)} ` +
-                `· ${proveedor.unidad}`;
-
-            tarjeta.append(nombre, servicio, tarifa);
-            lista.appendChild(tarjeta);
-        });
-    }
+    const proveedores = paquete.proveedores || [];
+    if (proveedores.length) document.getElementById("mensaje-proveedores").hidden = true;
+    proveedores.forEach(proveedor => {
+        const item = document.createElement("div");
+        item.className = "proveedor-resumen";
+        const titulo = document.createElement("strong");
+        titulo.textContent = proveedor.nombre;
+        const detalle = document.createElement("p");
+        detalle.textContent = `${proveedor.servicio}: ${proveedor.detalle} · USD ${Number(proveedor.tarifa).toFixed(2)}`;
+        item.append(titulo, detalle);
+        lista.appendChild(item);
+    });
+    try {
+        const datos = await window.mepApi(`/api/selecciones/?paquete_id=${encodeURIComponent(id)}`);
+        const costo = document.createElement("p");
+        costo.textContent = `Costo total estimado: USD ${datos.costos.costo_estimado.toFixed(2)}. ${datos.costos.advertencia}`;
+        lista.after(costo);
+    } catch (error) { console.warn(error); }
 });

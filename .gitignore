@@ -8,3 +8,7 @@ __pycache__/
 htmlcov/
 *.log
 .env
+/data/
+*.sqlite3
+*.sqlite3-*
+*.bak

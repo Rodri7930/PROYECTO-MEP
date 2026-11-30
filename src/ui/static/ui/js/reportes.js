@@ -17,16 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     let paquetes = [];
-
-    try {
-        const datos = JSON.parse(
-            sessionStorage.getItem(CLAVE) || "[]"
-        );
-
-        paquetes = Array.isArray(datos) ? datos : [];
-    } catch {
-        paquetes = [];
-    }
+    let reservas = [];
 
     function obtenerFiltrados() {
         return paquetes.filter((paquete) => {
@@ -284,5 +275,56 @@ document.addEventListener("DOMContentLoaded", () => {
     filtroEstado.addEventListener("change", mostrarReportes);
     filtroTipo.addEventListener("change", mostrarReportes);
 
+    function mostrarReservas() {
+        const cuerpo = document.querySelector("#tabla-reportes-reservas tbody");
+        if (!cuerpo) return;
+        cuerpo.replaceChildren();
+        if (!reservas.length) {
+            const celda = cuerpo.insertRow().insertCell();
+            celda.colSpan = 6;
+            celda.textContent = "No existen reservas registradas.";
+        }
+        reservas.forEach(r => {
+            const fila = cuerpo.insertRow();
+            [r.codigo, r.cliente, r.destino, r.fecha_inicio, r.estado,
+                `USD ${Number(r.monto_total).toFixed(2)}`].forEach(x => {
+                fila.insertCell().textContent = x;
+            });
+        });
+    }
+    document.getElementById("exportar-reservas-csv")?.addEventListener("click", () => {
+        if (!reservas.length) { alert("No hay reservas para exportar."); return; }
+        const filas = [["Código", "Cliente", "Destino", "Fecha", "Estado", "Cotización USD"],
+            ...reservas.map(r => [r.codigo, r.cliente, r.destino, r.fecha_inicio,
+                r.estado, r.monto_total])];
+        const contenido = filas.map(fila => fila.map(escaparCSV).join(",")).join("\r\n");
+        const objeto = URL.createObjectURL(new Blob(["\uFEFF", contenido],
+            {type: "text/csv;charset=utf-8;"}));
+        const enlace = document.createElement("a");
+        enlace.href = objeto;
+        enlace.download = "reporte_reservas_mep.csv";
+        document.body.appendChild(enlace);
+        enlace.click();
+        enlace.remove();
+        setTimeout(() => URL.revokeObjectURL(objeto), 1000);
+    });
     mostrarReportes();
+    (async () => {
+        try {
+            const [datos, indicadores, reservasDatos] = await Promise.all([
+                window.mepApi("/api/paquetes/"),
+                window.mepApi("/api/reportes/"),
+                window.mepApi("/api/reservas/")
+            ]);
+            paquetes = datos.paquetes;
+            reservas = reservasDatos.reservas;
+            mostrarReservas();
+            const resumen = document.getElementById("resumen-reportes-reales");
+            if (resumen) {
+                const valores = indicadores.indicadores;
+                resumen.textContent = `Clientes: ${valores.clientes} · Reservas: ${valores.reservas} · Confirmadas: ${valores.confirmadas} · Itinerarios: ${valores.itinerarios}`;
+            }
+            mostrarReportes();
+        } catch (error) { contador.textContent = error.message; }
+    })();
 });

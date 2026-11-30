@@ -1,0 +1,55 @@
+{% extends "ui/base.html" %}
+{% load static %}
+{% block titulo %}Proveedores | Magic Experiences Perú{% endblock %}
+{% block contenido %}
+<section class="seccion-formulario">
+    <h1 class="titulo-pagina">Proveedores y tarifas reales</h1>
+    <p class="descripcion-formulario">Registra proveedores y precios referenciales. Confirma la disponibilidad antes de reservar.</p>
+    <div class="tarjeta seccion-clientes">
+        <h2 class="subtitulo">Registrar proveedor, servicio y tarifa</h2>
+        <form id="form-proveedor" class="formulario-paquete">
+            <div class="fila-datos-paquete">
+                <div class="grupo-campo"><label for="prov-nombre">Proveedor *</label><input class="campo-formulario" id="prov-nombre" name="nombre" required maxlength="120"></div>
+                <div class="grupo-campo"><label for="prov-ruc">RUC (opcional)</label><input class="campo-formulario" id="prov-ruc" name="ruc" pattern="[0-9]{11}" maxlength="11"></div>
+                <div class="grupo-campo"><label for="prov-telefono">Teléfono</label><input class="campo-formulario" id="prov-telefono" name="telefono" maxlength="30"></div>
+                <div class="grupo-campo"><label for="prov-categoria">Categoría *</label>
+                    <select class="campo-formulario" id="prov-categoria" name="categoria" required>
+                        <option value="Hospedaje">Hospedaje</option><option value="Alimentación">Alimentación</option>
+                        <option value="Transporte">Transporte</option><option value="Guiado">Guiado</option>
+                        <option value="Tren y entradas">Tren y entradas</option>
+                    </select>
+                </div>
+                <div class="grupo-campo"><label for="prov-servicio">Servicio *</label><input class="campo-formulario" id="prov-servicio" name="nombre_servicio" required maxlength="120" placeholder="Ej. Habitación doble"></div>
+                <div class="grupo-campo"><label for="prov-temporada">Temporada *</label>
+                    <select class="campo-formulario" id="prov-temporada" name="temporada"><option>Alta</option><option>Media</option><option>Baja</option></select>
+                </div>
+                <div class="grupo-campo"><label for="prov-moneda">Moneda *</label>
+                    <select class="campo-formulario" id="prov-moneda" name="moneda"><option>USD</option><option>PEN</option></select>
+                </div>
+                <div class="grupo-campo"><label for="prov-precio">Precio referencial *</label><input class="campo-formulario" id="prov-precio" name="precio" type="number" step="0.01" min="0" required></div>
+            </div>
+            <button type="submit" class="boton-principal">Guardar proveedor</button>
+        </form>
+        <p id="mensaje-proveedores-admin" role="status"></p>
+    </div>
+    <div class="tarjeta seccion-clientes">
+        <h2 class="subtitulo">Tipo de cambio registrado (PEN a USD)</h2>
+        <p>Solo se convierten los importes en soles si existe una tasa registrada. Indique la fuente utilizada.</p>
+        <form id="form-tipo-cambio" class="formulario-paquete">
+            <input type="hidden" name="moneda_origen" value="PEN">
+            <input type="hidden" name="moneda_destino" value="USD">
+            <div class="grupo-campo"><label for="tc-fecha">Fecha *</label><input class="campo-formulario" name="fecha" id="tc-fecha" type="date" required></div>
+            <div class="grupo-campo"><label for="tc-tasa">USD por 1 PEN *</label><input class="campo-formulario" name="tasa" id="tc-tasa" type="number" step="0.000001" min="0.000001" required></div>
+            <div class="grupo-campo"><label for="tc-fuente">Fuente *</label><input class="campo-formulario" name="fuente" id="tc-fuente" required maxlength="150"></div>
+            <button type="submit" class="boton-principal">Guardar tasa</button>
+        </form>
+    </div>
+    <div class="tarjeta seccion-clientes">
+        <h2 class="subtitulo">Catálogo disponible</h2>
+        <div class="contenedor-tabla"><table id="tabla-proveedores" class="tabla-trabajos">
+            <thead><tr><th>Proveedor</th><th>Categoría</th><th>Servicio</th><th>Temporada</th><th>Tarifa original</th></tr></thead><tbody></tbody>
+        </table></div>
+    </div>
+</section>
+<script src="{% static 'ui/js/proveedores_admin.js' %}" defer></script>
+{% endblock %}
