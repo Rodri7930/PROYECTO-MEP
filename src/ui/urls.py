@@ -1,16 +1,16 @@
 ﻿"""Rutas web de Magic Experiences PerÃº y API de operaciones persistentes."""
 
-from django.contrib.auth import authenticate, login, logout
-from django.http import HttpResponseNotAllowed
-from django.shortcuts import redirect, render
-from django.urls import path
 from datetime import date
 from decimal import Decimal, InvalidOperation
-from django.http import JsonResponse
+
+from django.contrib.auth import authenticate, login, logout
+from django.http import HttpResponseNotAllowed, JsonResponse
+from django.shortcuts import redirect, render
+from django.urls import path
+
 from src.infraestructura.database import obtener_sesion
 from src.infraestructura.repositories.tarifas import RepositorioTarifas
 from src.servicios.consulta_tarifas import comparar_tarifas
-
 from src.ui import api_operaciones
 from src.ui.api_persistencia import api_clientes, api_paquetes
 from src.ui.forms import PaqueteForm, PersonalizarPaqueteForm
