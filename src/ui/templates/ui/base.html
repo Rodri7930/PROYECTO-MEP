@@ -32,6 +32,10 @@
                     Reservas
                 </a>
 
+                <a href="/proveedores/" class="enlace-menu {% if request.path == '/proveedores/' %}activo{% endif %}">
+                    Proveedores
+                </a>
+
                 <a href="/itinerarios/"
                 class="enlace-menu {% if request.path|slice:':13' == '/itinerarios/' %}activo{% endif %}">
                     Itinerarios
@@ -56,11 +60,12 @@
                     <span class="usuario-avatar">R</span>
 
                     <div class="usuario-informacion">
-                        <strong>Reservas</strong>
+                        <strong>{% if request.user.is_authenticated %}{{ request.user.username }}{% else %}Invitado{% endif %}</strong>
                         <small>Área de reservas</small>
                     </div>
                 </div>
 
+                <form id="form-salir" method="post" action="/salir/" hidden>{% csrf_token %}</form>
                 <a href="/login/" class="boton-salir" id="boton-salir">
                     Salir
                 </a>
@@ -72,6 +77,7 @@
             </main>
         </div>
     </div>
+    <script src="{% static 'ui/js/mep_api.js' %}" defer></script>
     <script src="{% static 'ui/js/sesion_demo.js' %}" defer></script>
 </body>
 </html>

@@ -14,6 +14,15 @@
             de paquetes turísticos.
         </p>
 
+        <form id="form-cliente" class="formulario-paquete">
+            <h2 class="subtitulo">Registrar cliente</h2>
+            <div class="fila-datos-paquete">
+                <div class="grupo-campo"><label for="cliente-nombre">Nombre *</label><input class="campo-formulario" id="cliente-nombre" name="nombre" required maxlength="150"></div>
+                <div class="grupo-campo"><label for="cliente-whatsapp">WhatsApp</label><input class="campo-formulario" id="cliente-whatsapp" name="whatsapp" maxlength="30"></div>
+                <div class="grupo-campo"><label for="cliente-email">Correo</label><input class="campo-formulario" id="cliente-email" name="email" type="email" maxlength="150"></div>
+            </div>
+            <button type="submit" class="boton-principal">Guardar cliente</button>
+        </form>
         <div class="grupo-campo">
             <label for="buscar-cliente">Buscar cliente</label>
             <input

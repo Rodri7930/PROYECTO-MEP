@@ -1,0 +1,28 @@
+{% extends "ui/base.html" %}
+{% load static %}
+{% block titulo %}Gestión de reservas | Magic Experiences Perú{% endblock %}
+{% block contenido %}
+<section class="seccion-reservas">
+    <h1 class="titulo-pagina">Gestión de reservas reales</h1>
+    <p class="descripcion-reservas">Selecciona un cliente, un paquete con proveedores y una fecha de viaje para generar una cotización referencial y una reserva.</p>
+    <div class="tarjeta seccion-clientes">
+        <h2 class="subtitulo">Registrar reserva</h2>
+        <form id="form-reserva-real" class="formulario-paquete">
+            <div class="fila-datos-paquete">
+                <div class="grupo-campo"><label for="reserva-cliente">Cliente *</label><select class="campo-formulario" id="reserva-cliente" name="cliente_id" required></select></div>
+                <div class="grupo-campo"><label for="reserva-paquete">Paquete *</label><select class="campo-formulario" id="reserva-paquete" name="paquete_id" required></select></div>
+                <div class="grupo-campo"><label for="reserva-fecha">Fecha de viaje *</label><input class="campo-formulario" type="date" id="reserva-fecha" name="fecha_inicio" required></div>
+            </div>
+            <button class="boton-principal" type="submit">Registrar reserva</button>
+        </form>
+        <p id="mensaje-reservas-reales" role="status"></p>
+    </div>
+    <div class="tarjeta seccion-clientes">
+        <h2 class="subtitulo">Reservas registradas</h2>
+        <div class="contenedor-tabla"><table class="tabla-trabajos" id="tabla-reservas-reales">
+            <thead><tr><th>Código</th><th>Cliente</th><th>Destino</th><th>Fecha</th><th>Cotización USD</th><th>Estado</th></tr></thead><tbody></tbody>
+        </table></div>
+    </div>
+</section>
+<script src="{% static 'ui/js/gestionar_reservas.js' %}" defer></script>
+{% endblock %}
