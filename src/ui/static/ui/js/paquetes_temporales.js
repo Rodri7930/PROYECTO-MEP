@@ -1,5 +1,4 @@
-
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     const CLAVE = "mep_paquetes_demo";
 
     function obtenerPaquetes() {
@@ -13,6 +12,66 @@ document.addEventListener("DOMContentLoaded", () => {
     function guardarPaquetes(paquetes) {
         sessionStorage.setItem(CLAVE, JSON.stringify(paquetes));
     }
+
+    async function cargarPaquetesServidor() {
+        try {
+            const respuesta = await fetch("/api/paquetes/", {
+                credentials: "same-origin"
+            });
+            if (!respuesta.ok) {
+                throw new Error(`Error HTTP ${respuesta.status}`);
+            }
+            const datos = await respuesta.json();
+            if (!Array.isArray(datos.paquetes)) {
+                throw new Error("La API devolvió un formato inválido.");
+            }
+            // SQLite es la fuente de verdad. Los borradores antiguos no guardados
+            // no deben aparecer como reservas persistidas.
+            guardarPaquetes(datos.paquetes);
+        } catch (error) {
+            console.warn("No se pudieron cargar paquetes de SQLite:", error);
+        }
+    }
+
+    async function guardarEnServidor(paquete, origen = null) {
+        const csrf = document.querySelector(
+            '#form-nuevo-paquete [name="csrfmiddlewaretoken"], ' +
+            '#form-personalizar-paquete [name="csrfmiddlewaretoken"]'
+        )?.value;
+        if (!csrf) {
+            throw new Error("Falta el token CSRF del formulario.");
+        }
+        const respuesta = await fetch("/api/paquetes/", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrf
+            },
+            body: JSON.stringify({ paquete, origen })
+        });
+        const datos = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok) {
+            throw new Error(datos.error || `Error HTTP ${respuesta.status}`);
+        }
+        return datos;
+    }
+
+    function sustituirIdOriginal(paquetes, anterior, nuevo) {
+        if (anterior === nuevo) {
+            return;
+        }
+        paquetes.forEach((item) => {
+            if (item.id === anterior) {
+                item.id = nuevo;
+            }
+            if (item.paquete_original_id === anterior) {
+                item.paquete_original_id = nuevo;
+            }
+        });
+    }
+
+    await cargarPaquetesServidor();
 
 
     // MODO EDICIÓN: IDENTIFICAR EL PAQUETE
@@ -162,7 +221,7 @@ if (formularioPersonalizar) {
     }
 
     // Guardar la versión personalizada.
-    formularioPersonalizar.addEventListener("submit", (evento) => {
+    formularioPersonalizar.addEventListener("submit", async (evento) => {
         evento.preventDefault();
 
         if (!formularioPersonalizar.reportValidity()) {
@@ -253,16 +312,21 @@ if (formularioPersonalizar) {
             };
 
             try {
+                const resultado = await guardarEnServidor(
+                    paquetesActualizados[indice], paqueteOriginal
+                );
+                sustituirIdOriginal(
+                    paquetesActualizados, paqueteOriginal.id, resultado.origen_id
+                );
+                paquetesActualizados[indice].id = resultado.id;
+                paquetesActualizados[indice].paquete_original_id = resultado.origen_id;
                 guardarPaquetes(paquetesActualizados);
-            } catch {
-                alert("No se pudieron guardar los cambios.");
-                return;
+                alert("Los cambios del paquete personalizado se guardaron correctamente.");
+                window.location.href =
+                    `/reservas/resumen/?id=${encodeURIComponent(resultado.id)}`;
+            } catch (error) {
+                alert(`No se pudo guardar el paquete en SQLite: ${error.message}`);
             }
-
-            alert("Los cambios del paquete personalizado se guardaron correctamente.");
-
-            window.location.href =
-                `/reservas/resumen/?id=${encodeURIComponent(idEdicion)}`;
         } else {
             // REGISTRAR UN NUEVO PAQUETE PERSONALIZADO
             const nuevoPaquete = {
@@ -281,20 +345,20 @@ if (formularioPersonalizar) {
                 proveedores: []
             };
 
-            paquetesActualizados.push(nuevoPaquete);
-
             try {
+                const resultado = await guardarEnServidor(nuevoPaquete, paqueteOriginal);
+                sustituirIdOriginal(
+                    paquetesActualizados, paqueteOriginal.id, resultado.origen_id
+                );
+                nuevoPaquete.id = resultado.id;
+                nuevoPaquete.paquete_original_id = resultado.origen_id;
+                paquetesActualizados.push(nuevoPaquete);
                 guardarPaquetes(paquetesActualizados);
-            } catch {
-                alert("No se pudo guardar el paquete personalizado.");
-                return;
+                alert(`El paquete "${nuevoPaquete.nombre}" se registró correctamente.`);
+                window.location.href = "/reservas/";
+            } catch (error) {
+                alert(`No se pudo guardar el paquete en SQLite: ${error.message}`);
             }
-
-            alert(
-                `El paquete "${nuevoPaquete.nombre}" se registró correctamente.`
-            );
-
-            window.location.href = "/reservas/";
         }
 
     });
@@ -310,7 +374,7 @@ if (formularioPersonalizar) {
             cargarDatosEdicion(formulario, paqueteEdicion);
         }
 
-        formulario.addEventListener("submit", (evento) => {
+        formulario.addEventListener("submit", async (evento) => {
             evento.preventDefault();
 
             if (!formulario.reportValidity()) {
@@ -365,16 +429,15 @@ if (formularioPersonalizar) {
                 };
 
                 try {
+                    const resultado = await guardarEnServidor(paquetes[indice]);
+                    sustituirIdOriginal(paquetes, idEdicion, resultado.id);
                     guardarPaquetes(paquetes);
-                } catch {
-                    alert("No se pudieron guardar los cambios.");
-                    return;
+                    alert("Los cambios del paquete se guardaron correctamente.");
+                    window.location.href =
+                        `/reservas/resumen/?id=${encodeURIComponent(resultado.id)}`;
+                } catch (error) {
+                    alert(`No se pudo guardar el paquete en SQLite: ${error.message}`);
                 }
-
-                alert("Los cambios del paquete se guardaron correctamente.");
-
-                window.location.href =
-                    `/reservas/resumen/?id=${encodeURIComponent(idEdicion)}`;
             } else {
                 // REGISTRAR: crear un paquete nuevo.
                 const paquete = {
@@ -388,20 +451,16 @@ if (formularioPersonalizar) {
                     estado: "En preparación"
                 };
 
-                paquetes.push(paquete);
-
                 try {
+                    const resultado = await guardarEnServidor(paquete);
+                    paquete.id = resultado.id;
+                    paquetes.push(paquete);
                     guardarPaquetes(paquetes);
-                } catch {
-                    alert("No se pudo guardar el paquete temporalmente.");
-                    return;
+                    alert(`El paquete "${paquete.nombre}" se registró correctamente.`);
+                    window.location.href = "/reservas/";
+                } catch (error) {
+                    alert(`No se pudo guardar el paquete en SQLite: ${error.message}`);
                 }
-
-                alert(
-                    `El paquete "${paquete.nombre}" se registró correctamente.`
-                );
-
-                window.location.href = "/reservas/";
             }
 
         });

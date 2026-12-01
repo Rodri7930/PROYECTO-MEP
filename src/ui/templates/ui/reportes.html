@@ -51,6 +51,10 @@
     </div>
 
     <div class="tarjeta seccion-reportes">
+        <h2 class="titulo-grupo">INDICADORES DEL SISTEMA</h2>
+        <p id="resumen-reportes-reales">Consultando SQLite...</p>
+    </div>
+    <div class="tarjeta seccion-reportes">
         <h2 class="titulo-grupo">LISTADO DE PAQUETES</h2>
 
         <p id="contador-reportes" aria-live="polite">
@@ -59,6 +63,16 @@
 
         <div id="listado-reportes" class="listado-reportes">
             <p>Todavía no hay paquetes registrados.</p>
+        </div>
+    </div>
+    <div class="tarjeta seccion-reportes">
+        <h2 class="titulo-grupo">RESERVAS REGISTRADAS</h2>
+        <button type="button" class="boton-principal" id="exportar-reservas-csv">Exportar reservas CSV</button>
+        <div class="contenedor-tabla">
+            <table id="tabla-reportes-reservas" class="tabla-trabajos">
+                <thead><tr><th>Código</th><th>Cliente</th><th>Destino</th><th>Fecha</th><th>Estado</th><th>Cotización USD</th></tr></thead>
+                <tbody></tbody>
+            </table>
         </div>
     </div>
 </section>

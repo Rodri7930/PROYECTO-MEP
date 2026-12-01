@@ -1,90 +1,76 @@
-
-document.addEventListener("DOMContentLoaded", () => {
-    const paquete = document.getElementById("paquete");
+document.addEventListener("DOMContentLoaded", async () => {
+    const selector = document.getElementById("paquete");
     const destino = document.getElementById("destino");
     const duracion = document.getElementById("duracion");
     const contenedor = document.getElementById("actividades-itinerario");
-    const guardar = document.getElementById("guardar-itinerario");
+    const boton = document.getElementById("guardar-itinerario");
     const mensaje = document.getElementById("mensaje-itinerario");
-
-    function validarActividades() {
-        const campos = contenedor.querySelectorAll("textarea");
-
-        const formularioValido =
-            paquete.value !== "" &&
-            campos.length === Number(duracion.value) &&
-            campos.length > 0 &&
-            Array.from(campos).every((campo) => {
-                const descripcion = campo.value.trim();
-
-                return /[a-záéíóúüñ]/i.test(descripcion);
-            });
-
-        guardar.disabled = !formularioValido;
-
-        return formularioValido;
-    }
-
-contenedor.addEventListener("input", () => {
-    mensaje.hidden = true;
-    validarActividades();
-});
-
-guardar.addEventListener("click", () => {
-    if (!validarActividades()) {
+    if (!selector || !contenedor || !boton) return;
+    let paquetes = [];
+    let itinerarios = [];
+    try {
+        const [datos, itins] = await Promise.all([
+            window.mepApi("/api/paquetes/"), window.mepApi("/api/itinerarios/")
+        ]);
+        paquetes = datos.paquetes;
+        itinerarios = itins.itinerarios;
+        selector.replaceChildren();
+        const vacia = new Option("Selecciona un paquete guardado", "");
+        selector.add(vacia);
+        paquetes.forEach(p => selector.add(new Option(p.nombre, p.id)));
+    } catch (error) {
+        mensaje.textContent = `No se pudieron cargar paquetes: ${error.message}`;
+        mensaje.hidden = false;
+        selector.replaceChildren(new Option("Error de conexión", ""));
         return;
     }
-
-    mensaje.textContent =
-        "Formulario validado correctamente. El guardado estará disponible cuando se integre la base de datos.";
-
-    mensaje.hidden = false;
-});
-
-
-    if (!paquete || !destino || !duracion || !contenedor) {
-        return;
+    function validar() {
+        const campos = [...contenedor.querySelectorAll("textarea")];
+        boton.disabled = !selector.value || !campos.length ||
+            campos.some(c => !/[a-záéíóúüñ]/i.test(c.value));
+        return !boton.disabled;
     }
-
-    paquete.addEventListener("change", () => {
-        guardar.disabled = true;
+    selector.addEventListener("change", () => {
         mensaje.hidden = true;
-        const opcion = paquete.options[paquete.selectedIndex];
-
-        destino.value = opcion.dataset.destino || "";
-        duracion.value = opcion.dataset.duracion || "";
-
+        const paquete = paquetes.find(p => p.id === selector.value);
+        destino.value = paquete?.destino || "";
+        duracion.value = paquete?.duracion || "";
         contenedor.replaceChildren();
-
-        const dias = Number(opcion.dataset.duracion || 0);
-
-        if (!dias) {
-            const mensaje = document.createElement("p");
-            mensaje.textContent =
-                "Selecciona un paquete turístico para visualizar los días correspondientes.";
-            contenedor.appendChild(mensaje);
-            return;
-        }
-
-        for (let dia = 1; dia <= dias; dia++) {
+        if (!paquete) { boton.disabled = true; return; }
+        const anterior = itinerarios.find(it => it.paquete_id === paquete.id);
+        for (let dia = 1; dia <= paquete.duracion; dia++) {
             const grupo = document.createElement("div");
             grupo.className = "grupo-campo";
-
             const etiqueta = document.createElement("label");
             etiqueta.htmlFor = `actividad-dia-${dia}`;
             etiqueta.textContent = `Día ${dia} *`;
-
-            const campo = document.createElement("textarea");
-            campo.id = `actividad-dia-${dia}`;
-            campo.name = `actividad_dia_${dia}`;
-            campo.className = "campo-formulario";
-            campo.rows = 3;
-            campo.required = true;
-            campo.placeholder =
-                `Describe las actividades del día ${dia}...`;
-
-            grupo.append(etiqueta, campo);
+            const textarea = document.createElement("textarea");
+            textarea.id = etiqueta.htmlFor;
+            textarea.className = "campo-formulario";
+            textarea.rows = 3;
+            textarea.maxLength = 3000;
+            textarea.required = true;
+            textarea.value = anterior?.actividades.find(a => a.dia === dia)?.descripcion || "";
+            grupo.append(etiqueta, textarea);
             contenedor.appendChild(grupo);
+        }
+        validar();
+    });
+    contenedor.addEventListener("input", validar);
+    boton.addEventListener("click", async () => {
+        if (!validar()) return;
+        const anterior = itinerarios.find(it => it.paquete_id === selector.value);
+        try {
+            await window.mepApi("/api/itinerarios/", {
+                id: anterior?.id || null,
+                paquete_id: selector.value,
+                nombre: `Itinerario - ${paquetes.find(p => p.id === selector.value).nombre}`,
+                actividades: [...contenedor.querySelectorAll("textarea")].map(t => t.value.trim())
+            });
+            location.assign("/itinerarios/");
+        } catch (error) {
+            mensaje.textContent = error.message;
+            mensaje.hidden = false;
         }
     });
 });

@@ -1,269 +1,103 @@
-
-document.addEventListener("DOMContentLoaded", () => {
-    const CLAVE_PAQUETES = "mep_paquetes_demo";
-
-    const parametros = new URLSearchParams(window.location.search);
-    const idPaquete = parametros.get("id");
-
+/* Comparación real PBI-03 y selección persistente de tarifas de proveedores. */
+document.addEventListener("DOMContentLoaded", async () => {
     const formulario = document.getElementById("form-comparacion");
+    if (!formulario) return;
+    const tabla = document.getElementById("tabla-resultados");
     const informacion = document.getElementById("informacion-paquete");
     const resultados = document.getElementById("resultados-comparacion");
-    const tabla = document.getElementById("tabla-resultados");
     const mensaje = document.getElementById("mensaje-comparacion");
-    const volver = document.getElementById("volver-resumen");
-    const verResumen = document.getElementById("ver-resumen-comparacion");
-
-    let paquetes = [];
-
+    const id = new URLSearchParams(location.search).get("id");
+    const resumen = `/reservas/resumen/?id=${encodeURIComponent(id || "")}`;
+    document.getElementById("volver-resumen").href = resumen;
+    document.getElementById("ver-resumen-comparacion").href = resumen;
+    let paquete = null;
+    let ofertas = [];
     try {
-        paquetes = JSON.parse(
-            sessionStorage.getItem(CLAVE_PAQUETES) || "[]"
-        );
-    } catch {
-        paquetes = [];
-    }
-
-    const paquete = paquetes.find((item) => item.id === idPaquete);
-
-    if (!paquete) {
-        informacion.textContent = "No se encontró el paquete seleccionado.";
+        const datos = await window.mepApi("/api/paquetes/");
+        paquete = datos.paquetes.find(p => p.id === id);
+    } catch (error) {
+        informacion.textContent = error.message;
         formulario.hidden = true;
         return;
     }
-
-    if (!Array.isArray(paquete.proveedores)) {
-        paquete.proveedores = [];
+    if (!paquete) {
+        informacion.textContent = "No existe el paquete solicitado en SQLite.";
+        formulario.hidden = true;
+        return;
     }
-
-    function guardarSeleccion() {
-        sessionStorage.setItem(
-            CLAVE_PAQUETES,
-            JSON.stringify(paquetes)
-        );
-        actualizarContador();
-    }
-
+    informacion.textContent = `Paquete: ${paquete.nombre} · ${paquete.pasajeros} pasajeros · ${paquete.duracion} días`;
+    paquete.proveedores = paquete.proveedores || [];
     function actualizarContador() {
-        verResumen.textContent =
+        document.getElementById("ver-resumen-comparacion").textContent =
             `Ver resumen del paquete (${paquete.proveedores.length} elegidos)`;
     }
-
     actualizarContador();
 
-    const urlResumen =
-        `/reservas/resumen/?id=${encodeURIComponent(paquete.id)}`;
-
-    volver.href = urlResumen;
-    verResumen.href = urlResumen;
-
-    const costo = paquete.costo_objetivo;
-    const textoCosto =
-        costo === null || costo === undefined
-            ? "Sin costo objetivo"
-            : `USD ${Number(costo).toFixed(2)}`;
-
-    informacion.textContent =
-        `Paquete: ${paquete.nombre} · ` +
-        `${paquete.pasajeros} pasajeros · ` +
-        `${paquete.duracion} días · ` +
-        `Costo objetivo ${textoCosto}`;
-
-    function crearBoton(texto, accion) {
-        const boton = document.createElement("button");
-        boton.type = "button";
-        boton.textContent = texto;
-        boton.className = "boton-secundario";
-        boton.addEventListener("click", accion);
-        return boton;
+    async function seleccionar(item, accion, cantidad = 1) {
+        try {
+            await window.mepApi("/api/selecciones/", {
+                paquete_id: paquete.id, tarifa_id: item.tarifa_id, accion, cantidad
+            });
+            const datos = await window.mepApi(`/api/selecciones/?paquete_id=${encodeURIComponent(paquete.id)}`);
+            paquete.proveedores = datos.costos.servicios;
+            actualizarContador();
+            mostrarResultados();
+        } catch (error) { alert(error.message); }
     }
 
-    function mostrarProveedores(proveedores, limite) {
+    function mostrarResultados() {
         tabla.replaceChildren();
-
-        if (proveedores.length === 0) {
-            const fila = document.createElement("tr");
-            const celda = document.createElement("td");
-
+        const cantidad = Number(document.getElementById("cantidad-proveedores").value) || 3;
+        const elegidos = ofertas.slice(0, cantidad);
+        if (!elegidos.length) {
+            const fila = tabla.insertRow();
+            const celda = fila.insertCell();
             celda.colSpan = 5;
-            celda.className = "tabla-vacia";
-            celda.textContent =
-                "No se encontraron tarifas registradas para estos filtros.";
-
-            fila.appendChild(celda);
-            tabla.appendChild(fila);
+            celda.textContent = "No hay tarifas reales para esos filtros. Registra servicios en Proveedores.";
             return;
         }
-
-        proveedores.forEach((proveedor, indice) => {
-            const seleccionado = paquete.proveedores.some(
-                (item) => Number(item.id) === Number(proveedor.id)
-            );
-
-            const fila = document.createElement("tr");
-
-            const valores = [
-                indice + 1,
-                proveedor.nombre,
-                proveedor.detalle,
-                `${proveedor.moneda} ${proveedor.tarifa.toFixed(2)}`
-            ];
-
-            valores.forEach((valor) => {
-                const celda = document.createElement("td");
-                celda.textContent = valor;
-                fila.appendChild(celda);
+        elegidos.forEach((item, i) => {
+            const seleccionado = paquete.proveedores.some(p => p.tarifa_id === item.tarifa_id);
+            const fila = tabla.insertRow();
+            [i + 1, item.nombre, item.detalle,
+                `USD ${Number(item.tarifa).toFixed(2)} · ${item.unidad}`].forEach(valor => {
+                fila.insertCell().textContent = valor;
             });
-
-            const accion = document.createElement("td");
-
-            const boton = crearBoton(
-                seleccionado ? "Seleccionado ✓" : "Seleccionar",
-                () => {
-                    const yaSeleccionado = paquete.proveedores.some(
-                        (item) => Number(item.id) === Number(proveedor.id)
-                    );
-
-                    if (yaSeleccionado) {
-                        return;
-                    }
-
-                    const cantidadServicio = paquete.proveedores.filter(
-                        (item) => item.servicio === proveedor.servicio
-                    ).length;
-
-                    if (cantidadServicio >= limite) {
-                        alert(
-                            `Puedes seleccionar hasta ${limite} proveedores de este servicio.`
-                        );
-                        return;
-                    }
-
-                    paquete.proveedores.push({ ...proveedor });
-                    guardarSeleccion();
-                    mostrarProveedores(proveedores, limite);
-                }
-            );
-
-            boton.disabled = seleccionado;
-            accion.appendChild(boton);
-            fila.appendChild(accion);
-            tabla.appendChild(fila);
-
-            if (seleccionado) {
-                const detalleFila = document.createElement("tr");
-                detalleFila.className = "fila-detalle-proveedor";
-
-                const detalleCelda = document.createElement("td");
-                detalleCelda.colSpan = 5;
-
-                const titulo = document.createElement("strong");
-                titulo.textContent =
-                    `${proveedor.nombre} · ${proveedor.servicio}`;
-
-                const informacionDetalle = document.createElement("p");
-                informacionDetalle.textContent =
-                    `Tarifa referencial: ${proveedor.moneda} ` +
-                    `${proveedor.tarifa.toFixed(2)}`;
-
-                const quitar = crearBoton("Quitar", () => {
-                    paquete.proveedores = paquete.proveedores.filter(
-                        (item) => Number(item.id) !== Number(proveedor.id)
-                    );
-
-                    guardarSeleccion();
-                    mostrarProveedores(proveedores, limite);
-                });
-
-                detalleCelda.append(
-                    titulo,
-                    informacionDetalle,
-                    quitar
-                );
-
-                detalleFila.appendChild(detalleCelda);
-                tabla.appendChild(detalleFila);
-            }
+            const celdaAccion = fila.insertCell();
+            const cantidad = document.createElement("input");
+            cantidad.type = "number";
+            cantidad.min = "1";
+            cantidad.max = "10000";
+            cantidad.step = "1";
+            cantidad.title = "Unidades de servicio para la cotización";
+            cantidad.setAttribute("aria-label", "Cantidad de unidades de servicio");
+            cantidad.style.width = "5rem";
+            cantidad.value = String(paquete.proveedores.find(p => p.tarifa_id === item.tarifa_id)?.cantidad || 1);
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.className = "boton-secundario";
+            boton.textContent = seleccionado ? "Quitar selección" : "Seleccionar";
+            boton.addEventListener("click", () => {
+                if (!cantidad.reportValidity()) return;
+                seleccionar(item, seleccionado ? "quitar" : "agregar", Number(cantidad.value));
+            });
+            celdaAccion.append(cantidad, boton);
         });
     }
 
-    formulario.addEventListener("submit", async (evento) => {
+    formulario.addEventListener("submit", async evento => {
         evento.preventDefault();
-
-        if (!formulario.reportValidity()) {
-            return;
-        }
-
         const servicio = document.getElementById("servicio").value;
         const temporada = document.getElementById("temporada").value;
-
-        const tarifaTexto = document.getElementById(
-            "tarifa-maxima"
-        ).value.trim();
-
-        const cantidad = Number(
-            document.getElementById("cantidad-proveedores").value
-        );
-
-        const tarifaMaxima =
-            tarifaTexto === "" ? null : Number(tarifaTexto);
-
-        if (
-            ![3, 5].includes(cantidad) ||
-            (tarifaMaxima !== null &&
-                (!Number.isFinite(tarifaMaxima) || tarifaMaxima < 0))
-        ) {
-            return;
-        }
-
-        const parametros = new URLSearchParams({
-            servicio,
-            temporada,
-            pasajeros: String(paquete.pasajeros),
-            cantidad: String(cantidad),
-            fecha: new Date().toISOString().slice(0, 10)
-        });
-
-        if (tarifaMaxima !== null) {
-            parametros.set("tarifa_maxima", String(tarifaMaxima));
-        }
-
-        const botonConsultar = formulario.querySelector(
-            'button[type="submit"]'
-        );
-
-        botonConsultar.disabled = true;
-        botonConsultar.textContent = "Consultando...";
-        resultados.hidden = false;
-        mensaje.textContent = "Consultando tarifas registradas...";
-
+        const maximo = document.getElementById("tarifa-maxima").value;
+        const parametros = new URLSearchParams({servicio, temporada, pasajeros: paquete.pasajeros});
+        if (maximo !== "") parametros.set("tarifa_maxima", maximo);
         try {
-            const respuesta = await fetch(
-                `/api/comparar-tarifas/?${parametros.toString()}`
-            );
-
-            const datos = await respuesta.json();
-
-            if (!respuesta.ok) {
-                throw new Error(datos.error || "No se pudo consultar.");
-            }
-
-            const proveedores = datos.resultados.map((item) => ({
-                ...item,
-                tarifa: Number(item.tarifa)
-            }));
-
-            mostrarProveedores(proveedores, cantidad);
-
-            mensaje.textContent = proveedores.length
-                ? `Se encontraron ${proveedores.length} tarifas reales para ${servicio}, temporada ${temporada}.`
-                : `No existen tarifas registradas para ${servicio}, temporada ${temporada}, con estos filtros.`;
-
-        } catch (error) {
-            tabla.replaceChildren();
-            mensaje.textContent = error.message;
-        } finally {
-            botonConsultar.disabled = false;
-            botonConsultar.textContent = "Consultar tarifas";
-        }
+            const datos = await window.mepApi(`/api/proveedores/?${parametros}`);
+            ofertas = datos.proveedores;
+            mostrarResultados();
+            mensaje.textContent = `Se encontraron ${ofertas.length} tarifas referenciales reales. Indica las unidades de cada servicio para calcular el costo. La disponibilidad debe confirmarse con cada proveedor.`;
+            resultados.hidden = false;
+        } catch (error) { mensaje.textContent = error.message; resultados.hidden = false; }
     });
 });
