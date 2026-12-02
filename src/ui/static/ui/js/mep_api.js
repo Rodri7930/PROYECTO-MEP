@@ -1,4 +1,49 @@
-/* Cliente HTTP compartido: el servidor y SQLite son la fuente de verdad. */
+/* Cliente HTTP compartido y modal de aviso corporativo MEP. */
+window.mepAviso = (mensaje, tipo = "exito") => {
+    const modal = document.getElementById("mep-modal-aviso");
+    const texto = document.getElementById("mep-aviso-texto");
+    const titulo = document.getElementById("mep-aviso-titulo");
+    const icono = document.getElementById("mep-aviso-icono");
+    const boton = document.getElementById("mep-aviso-aceptar");
+    if (!modal || !texto || !boton) {
+        window.alert(mensaje);
+        return Promise.resolve();
+    }
+    const esError = tipo === "error";
+    modal.dataset.tipo = esError ? "error" : "exito";
+    if (titulo) {
+        titulo.textContent = esError ? "Revisa los datos" : "Magic Experiences Perú";
+    }
+    if (icono) {
+        icono.textContent = esError ? "!" : "✓";
+    }
+    texto.textContent = String(mensaje || "");
+    return new Promise((resolver) => {
+        const cerrar = () => {
+            boton.removeEventListener("click", alAceptar);
+            modal.removeEventListener("close", alCerrar);
+            resolver();
+        };
+        const alAceptar = () => {
+            if (typeof modal.close === "function" && modal.open) {
+                modal.close();
+            } else {
+                modal.removeAttribute("open");
+                cerrar();
+            }
+        };
+        const alCerrar = () => cerrar();
+        boton.addEventListener("click", alAceptar);
+        modal.addEventListener("close", alCerrar);
+        if (typeof modal.showModal === "function") {
+            if (!modal.open) modal.showModal();
+        } else {
+            modal.setAttribute("open", "open");
+        }
+        boton.focus();
+    });
+};
+
 window.mepApi = async (ruta, datos = null) => {
     const cabeceras = {"Accept": "application/json"};
     const opciones = {credentials: "same-origin", headers: cabeceras};

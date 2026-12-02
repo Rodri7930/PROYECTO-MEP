@@ -233,7 +233,7 @@ if (formularioPersonalizar) {
         );
 
         if (!paqueteOriginal) {
-            alert("Debes seleccionar un paquete registrado.");
+            await window.mepAviso("Debes seleccionar un paquete registrado.", "error");
             return;
         }
 
@@ -242,7 +242,7 @@ if (formularioPersonalizar) {
         const contacto = campoContacto.value.trim();
 
         if (!cliente || !cambio || !contacto) {
-            alert("Completa todos los campos requeridos.");
+            await window.mepAviso("Completa todos los campos requeridos.", "error");
             return;
         }
 
@@ -251,7 +251,7 @@ if (formularioPersonalizar) {
         const cantidadDigitos = contacto.replace(/\D/g, "").length;
 
         if (!contactoValido || cantidadDigitos < 9) {
-            alert("Ingresa un WhatsApp o teléfono válido de al menos 9 dígitos.");
+            await window.mepAviso("Ingresa un WhatsApp o teléfono válido de al menos 9 dígitos.", "error");
             campoContacto.focus();
             return;
         }
@@ -265,13 +265,13 @@ if (formularioPersonalizar) {
         const costo = costoTexto === "" ? null : Number(costoTexto);
 
         if (!Number.isInteger(duracion) || duracion < 1) {
-            alert("La duración debe ser de al menos 1 día.");
+            await window.mepAviso("La duración debe ser de al menos 1 día.", "error");
             campoDuracion.focus();
             return;
         }
 
         if (!Number.isInteger(pasajeros) || pasajeros < 1) {
-            alert("Debe registrarse al menos 1 pasajero.");
+            await window.mepAviso("Debe registrarse al menos 1 pasajero.", "error");
             campoPasajeros.focus();
             return;
         }
@@ -280,7 +280,7 @@ if (formularioPersonalizar) {
             costo !== null &&
             (!Number.isFinite(costo) || costo < 0)
         ) {
-            alert("El costo objetivo no puede ser negativo.");
+            await window.mepAviso("El costo objetivo no puede ser negativo.", "error");
             campoCosto.focus();
             return;
         }
@@ -294,7 +294,7 @@ if (formularioPersonalizar) {
             );
 
             if (indice === -1) {
-                alert("No se encontró el paquete personalizado.");
+                await window.mepAviso("No se encontró el paquete personalizado.", "error");
                 return;
             }
 
@@ -321,11 +321,11 @@ if (formularioPersonalizar) {
                 paquetesActualizados[indice].id = resultado.id;
                 paquetesActualizados[indice].paquete_original_id = resultado.origen_id;
                 guardarPaquetes(paquetesActualizados);
-                alert("Los cambios del paquete personalizado se guardaron correctamente.");
+                await window.mepAviso("Los cambios del paquete personalizado se guardaron correctamente.", "exito");
                 window.location.href =
                     `/reservas/resumen/?id=${encodeURIComponent(resultado.id)}`;
             } catch (error) {
-                alert(`No se pudo guardar el paquete en SQLite: ${error.message}`);
+                await window.mepAviso(`No se pudo guardar el paquete en SQLite: ${error.message}`, "error");
             }
         } else {
             // REGISTRAR UN NUEVO PAQUETE PERSONALIZADO
@@ -354,10 +354,10 @@ if (formularioPersonalizar) {
                 nuevoPaquete.paquete_original_id = resultado.origen_id;
                 paquetesActualizados.push(nuevoPaquete);
                 guardarPaquetes(paquetesActualizados);
-                alert(`El paquete "${nuevoPaquete.nombre}" se registró correctamente.`);
+                await window.mepAviso(`El paquete "${nuevoPaquete.nombre}" se registró correctamente.`, "exito");
                 window.location.href = "/reservas/";
             } catch (error) {
-                alert(`No se pudo guardar el paquete en SQLite: ${error.message}`);
+                await window.mepAviso(`No se pudo guardar el paquete en SQLite: ${error.message}`, "error");
             }
         }
 
@@ -402,7 +402,7 @@ if (formularioPersonalizar) {
                 pasajeros < 1 ||
                 (costo !== null && (!Number.isFinite(costo) || costo < 0))
             ) {
-                alert("Revisa los datos ingresados.");
+                await window.mepAviso("Revisa los datos ingresados.", "error");
                 return;
             }
 
@@ -415,7 +415,7 @@ if (formularioPersonalizar) {
                 );
 
                 if (indice === -1) {
-                    alert("No se encontró el paquete que deseas editar.");
+                    await window.mepAviso("No se encontró el paquete que deseas editar.", "error");
                     return;
                 }
 
@@ -432,11 +432,11 @@ if (formularioPersonalizar) {
                     const resultado = await guardarEnServidor(paquetes[indice]);
                     sustituirIdOriginal(paquetes, idEdicion, resultado.id);
                     guardarPaquetes(paquetes);
-                    alert("Los cambios del paquete se guardaron correctamente.");
+                    await window.mepAviso("Los cambios del paquete se guardaron correctamente.", "exito");
                     window.location.href =
                         `/reservas/resumen/?id=${encodeURIComponent(resultado.id)}`;
                 } catch (error) {
-                    alert(`No se pudo guardar el paquete en SQLite: ${error.message}`);
+                    await window.mepAviso(`No se pudo guardar el paquete en SQLite: ${error.message}`, "error");
                 }
             } else {
                 // REGISTRAR: crear un paquete nuevo.
@@ -456,10 +456,10 @@ if (formularioPersonalizar) {
                     paquete.id = resultado.id;
                     paquetes.push(paquete);
                     guardarPaquetes(paquetes);
-                    alert(`El paquete "${paquete.nombre}" se registró correctamente.`);
+                    await window.mepAviso(`El paquete "${paquete.nombre}" se registró correctamente.`, "exito");
                     window.location.href = "/reservas/";
                 } catch (error) {
-                    alert(`No se pudo guardar el paquete en SQLite: ${error.message}`);
+                    await window.mepAviso(`No se pudo guardar el paquete en SQLite: ${error.message}`, "error");
                 }
             }
 

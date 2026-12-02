@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             await window.mepApi("/api/clientes/todos/", Object.fromEntries(datos));
             form.reset();
             await cargar();
-        } catch (error) { alert(error.message); }
+        } catch (error) { await window.mepAviso(error.message, "error"); }
     });
     await cargar();
 });

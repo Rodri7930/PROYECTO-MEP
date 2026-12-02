@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             paquete.proveedores = datos.costos.servicios;
             actualizarContador();
             mostrarResultados();
-        } catch (error) { alert(error.message); }
+        } catch (error) { await window.mepAviso(error.message, "error"); }
     }
 
     function mostrarResultados() {

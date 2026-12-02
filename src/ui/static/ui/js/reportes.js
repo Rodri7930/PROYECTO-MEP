@@ -180,7 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const filtrados = obtenerFiltrados();
 
         if (filtrados.length === 0) {
-            alert("No hay paquetes para exportar.");
+            window.mepAviso("No hay paquetes para exportar.", "error");
             return;
         }
 
@@ -244,7 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     botonPDF.addEventListener("click", () => {
         if (obtenerFiltrados().length === 0) {
-            alert("No hay paquetes para exportar.");
+            window.mepAviso("No hay paquetes para exportar.", "error");
             return;
         }
 
@@ -293,7 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
     document.getElementById("exportar-reservas-csv")?.addEventListener("click", () => {
-        if (!reservas.length) { alert("No hay reservas para exportar."); return; }
+        if (!reservas.length) { window.mepAviso("No hay reservas para exportar.", "error"); return; }
         const filas = [["Código", "Cliente", "Destino", "Fecha", "Estado", "Cotización USD"],
             ...reservas.map(r => [r.codigo, r.cliente, r.destino, r.fecha_inicio,
                 r.estado, r.monto_total])];
