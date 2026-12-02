@@ -532,8 +532,9 @@ body {
 .formulario-paquete {
     position: relative;
     overflow: hidden;
-    background: var(--blanco);
-    border: 1px solid var(--borde);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(220, 227, 222, 0.9);
     border-radius: 16px;
     padding: 30px 32px;
     box-shadow: var(--sombra-tarjeta);
@@ -769,8 +770,9 @@ select.campo-formulario,
 }
 
 .tarjeta-itinerario {
-    background: var(--blanco);
-    border: 1px solid var(--borde);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(220, 227, 222, 0.9);
     border-radius: 18px;
     overflow: hidden;
     box-shadow: var(--sombra-tarjeta);
@@ -1688,10 +1690,8 @@ select.campo-formulario,
 }
 
 .fondo-machu-picchu .titulo-pagina,
-.fondo-machu-picchu > .seccion-inicio > .subtitulo,
-.fondo-machu-picchu .pantalla-clientes > .titulo-pagina,
-.fondo-machu-picchu .pantalla-reportes > .titulo-pagina {
-    display: inline-block;
+.fondo-machu-picchu > section > .subtitulo {
+    display: table;
     padding: 7px 16px;
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.88);
@@ -1699,6 +1699,42 @@ select.campo-formulario,
     border: 1px solid rgba(255, 255, 255, 0.94);
     box-shadow: 0 4px 14px rgba(16, 57, 37, 0.08);
     color: #0e3b24;
+}
+
+.fondo-machu-picchu .cabecera-reservas .descripcion-reservas,
+.fondo-machu-picchu .pantalla-supervision > .descripcion-reservas,
+.fondo-machu-picchu .seccion-reservas > .descripcion-reservas,
+.fondo-machu-picchu .cabecera-formulario .descripcion-formulario,
+.fondo-machu-picchu .seccion-formulario > .descripcion-formulario,
+.fondo-machu-picchu .cabecera-comparacion .descripcion-formulario,
+.fondo-machu-picchu .cabecera-comparacion > a,
+.fondo-machu-picchu .nota-itinerarios {
+    display: table;
+    padding: 7px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 3px 12px rgba(16, 57, 37, 0.06);
+    color: #1f2d25;
+}
+
+.fondo-machu-picchu .cabecera-comparacion > a {
+    color: var(--verde-titulo);
+    margin-bottom: 12px;
+}
+
+.fondo-machu-picchu .tarjeta .titulo-pagina,
+.fondo-machu-picchu .tarjeta .subtitulo,
+.fondo-machu-picchu .contenido-modal-itinerario .titulo-pagina,
+.fondo-machu-picchu .contenido-modal-itinerario .subtitulo {
+    display: block;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    border: none;
+    box-shadow: none;
 }
 
 /* LOGOTIPO EN MENÚ LATERAL */
