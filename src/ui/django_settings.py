@@ -41,6 +41,7 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
+                "src.ui.context_processors.contexto_roles",
             ],
         },
     },
@@ -72,6 +73,16 @@ DATABASES = {
     }
 }
 LOGIN_URL = "/login/"
+_VALIDADORES_BASE = "django.contrib.auth.password_validation."
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": f"{_VALIDADORES_BASE}UserAttributeSimilarityValidator"},
+    {
+        "NAME": f"{_VALIDADORES_BASE}MinimumLengthValidator",
+        "OPTIONS": {"min_length": 8},
+    },
+    {"NAME": f"{_VALIDADORES_BASE}CommonPasswordValidator"},
+    {"NAME": f"{_VALIDADORES_BASE}NumericPasswordValidator"},
+]
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = False  # JavaScript envia cabecera X-CSRFToken
 SESSION_COOKIE_SAMESITE = "Lax"

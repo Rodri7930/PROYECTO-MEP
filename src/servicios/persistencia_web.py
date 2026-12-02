@@ -4,6 +4,7 @@ No sustituye los repositorios de tarifas existentes. Usa el mismo archivo SQLite
 que scripts.inicializar_bd_mep y sus clases SQLAlchemy existentes.
 """
 
+import json
 import os
 import re
 from decimal import Decimal, InvalidOperation
@@ -12,6 +13,7 @@ from pathlib import Path
 from sqlalchemy import create_engine, event, func, select
 from sqlalchemy.orm import Session, selectinload
 
+from src.infraestructura.modelos_operacion import AuditoriaEvento
 from src.infraestructura.modelos_reservas import (
     Cliente,
     PaqueteTuristico,
@@ -110,7 +112,7 @@ def _campos_paquete(datos, tipo):
     }
 
 
-def _obtener_o_guardar_paquete(sesion, datos, tipo):
+def _obtener_or_crear_estado_paquete(sesion, datos, tipo):
     campos = _campos_paquete(datos, tipo)
     id_original = datos.get("id")
     id_en_bd = _id_db(id_original)
@@ -128,15 +130,22 @@ def _obtener_o_guardar_paquete(sesion, datos, tipo):
             raise ErrorDatos("El tipo del paquete existente no coincide.")
         for nombre, valor in campos.items():
             setattr(paquete, nombre, valor)
+        es_nuevo = False
     else:
         # Los ID 'demo-*' solo existen en sessionStorage y aún no están en DB.
         paquete = PaqueteTuristico(**campos)
         sesion.add(paquete)
+        es_nuevo = True
     sesion.flush()
+    return paquete, es_nuevo
+
+
+def _obtener_o_guardar_paquete(sesion, datos, tipo):
+    paquete, _ = _obtener_or_crear_estado_paquete(sesion, datos, tipo)
     return paquete
 
 
-def _obtener_cliente(sesion, nombre, contacto):
+def _obtener_cliente(sesion, nombre, contacto, actor="sistema"):
     # No existe documento en el formulario: no es posible verificar identidad.
     # Evita repetidos solo para la misma combinación nombre + WhatsApp.
     cliente = sesion.scalars(
@@ -149,10 +158,21 @@ def _obtener_cliente(sesion, nombre, contacto):
         cliente = Cliente(nombre=nombre, whatsapp=contacto)
         sesion.add(cliente)
         sesion.flush()
+        sesion.add(
+            AuditoriaEvento(
+                entidad="clientes",
+                entidad_id=str(cliente.id_cliente),
+                accion="crear",
+                usuario_actor=str(actor or "sistema")[:150],
+                detalle=json.dumps(
+                    {"cliente": cliente.nombre[:100]}, ensure_ascii=False
+                ),
+            )
+        )
     return cliente
 
 
-def guardar_paquete(datos):
+def guardar_paquete(datos, actor="sistema"):
     """Crear/editar paquete original o personalizado en una sola transacción.
 
     Devuelve IDs db-* que el JavaScript usará para conservar enlaces.
@@ -190,13 +210,48 @@ def guardar_paquete(datos):
                 if origen.tipo != "nuevo":
                     raise ErrorDatos("El origen no puede ser personalizado.")
             else:
-                origen = _obtener_o_guardar_paquete(sesion, origen_datos, "nuevo")
+                origen, origen_creado = _obtener_or_crear_estado_paquete(
+                    sesion, origen_datos, "nuevo"
+                )
+                if origen_creado:
+                    sesion.add(
+                        AuditoriaEvento(
+                            entidad="paquetes_turisticos",
+                            entidad_id=f"db-{origen.id_paquete}",
+                            accion="crear",
+                            usuario_actor=str(actor or "sistema")[:150],
+                            detalle=json.dumps(
+                                {
+                                    "nombre": origen.nombre[:100],
+                                    "destino": origen.destino[:100],
+                                    "tipo": origen.tipo,
+                                },
+                                ensure_ascii=False,
+                            ),
+                        )
+                    )
 
-        paquete = _obtener_o_guardar_paquete(
+        paquete, paquete_creado = _obtener_or_crear_estado_paquete(
             sesion, paquete_datos, "personalizado" if personalizado else "nuevo"
         )
+        sesion.add(
+            AuditoriaEvento(
+                entidad="paquetes_turisticos",
+                entidad_id=f"db-{paquete.id_paquete}",
+                accion="crear" if paquete_creado else "editar",
+                usuario_actor=str(actor or "sistema")[:150],
+                detalle=json.dumps(
+                    {
+                        "nombre": paquete.nombre[:100],
+                        "destino": paquete.destino[:100],
+                        "tipo": paquete.tipo,
+                    },
+                    ensure_ascii=False,
+                ),
+            )
+        )
         if personalizado:
-            cliente = _obtener_cliente(sesion, nombre_cliente, contacto)
+            cliente = _obtener_cliente(sesion, nombre_cliente, contacto, actor=actor)
             relacion = sesion.scalars(
                 select(PersonalizacionPaquete)
                 .where(

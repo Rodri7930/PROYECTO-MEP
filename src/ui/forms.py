@@ -168,3 +168,124 @@ class PersonalizarPaqueteForm(PaqueteForm):
 
         self.fields["duracion"].initial = 3
         self.fields["pasajeros"].initial = 2
+
+
+class RegistroUsuarioForm(forms.Form):
+    """Formulario de solicitud de registro para colaboradores MEP."""
+
+    nombre_completo = forms.CharField(
+        label="Nombre completo",
+        max_length=150,
+        required=True,
+        error_messages={"required": "El nombre completo es obligatorio."},
+        widget=forms.TextInput(
+            attrs={
+                "id": "registro-nombre",
+                "placeholder": "Ej. Lucía Morales",
+                "autocomplete": "name",
+            }
+        ),
+    )
+    username = forms.RegexField(
+        label="Nombre de usuario",
+        regex=r"^[A-Za-z0-9_.@-]+$",
+        max_length=150,
+        required=True,
+        error_messages={
+            "required": "El nombre de usuario es obligatorio.",
+            "invalid": "El usuario solo puede contener letras, números o _.@-",
+        },
+        widget=forms.TextInput(
+            attrs={
+                "id": "registro-usuario",
+                "placeholder": "Ej. lmorales",
+                "autocomplete": "username",
+            }
+        ),
+    )
+    email = forms.EmailField(
+        label="Correo electrónico",
+        max_length=150,
+        required=True,
+        error_messages={
+            "required": "El correo electrónico es obligatorio.",
+            "invalid": "Ingresa un correo electrónico válido.",
+        },
+        widget=forms.EmailInput(
+            attrs={
+                "id": "registro-correo",
+                "placeholder": "usuario@magicexperiencesperu.com",
+                "autocomplete": "email",
+            }
+        ),
+    )
+    password1 = forms.CharField(
+        label="Contraseña",
+        required=True,
+        error_messages={"required": "Ingresa una contraseña."},
+        widget=forms.PasswordInput(
+            attrs={
+                "id": "registro-contrasena",
+                "placeholder": "Mínimo 8 caracteres",
+                "autocomplete": "new-password",
+            }
+        ),
+    )
+    password2 = forms.CharField(
+        label="Confirmación de contraseña",
+        required=True,
+        error_messages={"required": "Confirma tu contraseña."},
+        widget=forms.PasswordInput(
+            attrs={
+                "id": "registro-confirmacion",
+                "placeholder": "Repite la contraseña",
+                "autocomplete": "new-password",
+            }
+        ),
+    )
+
+    def clean_nombre_completo(self):
+        valor = " ".join(self.cleaned_data["nombre_completo"].split())
+        if not valor:
+            raise forms.ValidationError("El nombre completo es obligatorio.")
+        return valor
+
+    def clean_username(self):
+        from django.contrib.auth import get_user_model
+
+        valor = self.cleaned_data["username"].strip()
+        if get_user_model().objects.filter(username__iexact=valor).exists():
+            raise forms.ValidationError("Este nombre de usuario ya existe.")
+        return valor
+
+    def clean_email(self):
+        from django.contrib.auth import get_user_model
+
+        valor = self.cleaned_data["email"].strip().lower()
+        if get_user_model().objects.filter(email__iexact=valor).exists():
+            raise forms.ValidationError("Este correo electrónico ya está registrado.")
+        return valor
+
+    def clean(self):
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.password_validation import validate_password
+
+        datos = super().clean()
+        clave1 = datos.get("password1")
+        clave2 = datos.get("password2")
+        if clave1 and clave2 and clave1 != clave2:
+            self.add_error("password2", "Las contraseñas no coinciden.")
+            return datos
+        if clave1:
+            modelo_usuario = get_user_model()
+            candidato = modelo_usuario(
+                username=datos.get("username", ""),
+                email=datos.get("email", ""),
+                first_name=datos.get("nombre_completo", ""),
+            )
+            try:
+                validate_password(clave1, user=candidato)
+            except forms.ValidationError as exc:
+                self.add_error("password1", exc)
+        return datos
+

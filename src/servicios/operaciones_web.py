@@ -15,7 +15,6 @@ from sqlalchemy.orm import Session, selectinload
 from src.infraestructura.modelos import Proveedor, Servicio, Tarifa
 from src.infraestructura.modelos_operacion import (
     AsignacionReserva,
-    AuditoriaEvento,
     TipoCambio,
 )
 from src.infraestructura.modelos_reservas import (
@@ -33,6 +32,7 @@ from src.infraestructura.modelos_reservas import (
     SolicitudReserva,
 )
 from src.servicios import persistencia_web as persistencia
+from src.servicios.auditoria import registrar_evento_auditoria
 
 ErrorDatos = persistencia.ErrorDatos
 NoEncontrado = persistencia.NoEncontrado
@@ -121,14 +121,14 @@ def _actor(actor):
     return str(actor or "sistema")[:150]
 
 
-def _auditar(sesion, entidad, pk, accion, actor):
-    sesion.add(
-        AuditoriaEvento(
-            entidad=entidad,
-            entidad_id=str(pk),
-            accion=accion,
-            usuario_actor=_actor(actor),
-        )
+def _auditar(sesion, entidad, pk, accion, actor, detalle=None):
+    registrar_evento_auditoria(
+        sesion,
+        entidad=entidad,
+        entidad_id=pk,
+        accion=accion,
+        actor=actor,
+        detalle=detalle,
     )
 
 
@@ -278,7 +278,14 @@ def guardar_tipo_cambio(datos, actor="sistema"):
         registro.tasa = tasa
         registro.fuente = fuente or None
         sesion.flush()
-        _auditar(sesion, "tipos_cambio", registro.id_tipo_cambio, "guardar", actor)
+        _auditar(
+            sesion,
+            "tipos_cambio",
+            registro.id_tipo_cambio,
+            "guardar",
+            actor,
+            detalle={"par": f"{origen}/{destino}", "tasa": str(tasa)},
+        )
         return {"id": registro.id_tipo_cambio}
 
 
@@ -317,7 +324,14 @@ def alta_proveedor(datos, actor="sistema"):
         proveedor.servicios.append(servicio)
         sesion.add(proveedor)
         sesion.flush()
-        _auditar(sesion, "proveedores", proveedor.id_proveedor, "crear", actor)
+        _auditar(
+            sesion,
+            "proveedores",
+            proveedor.id_proveedor,
+            "crear",
+            actor,
+            detalle={"proveedor": proveedor.nombre, "categoria": categoria},
+        )
         return {"id": proveedor.id_proveedor, "nombre": proveedor.nombre}
 
 
@@ -363,7 +377,14 @@ def seleccionar_proveedor(datos, actor="sistema"):
             existente.cantidad = cantidad
         elif accion == "quitar" and existente is not None:
             sesion.delete(existente)
-        _auditar(sesion, "paquete_servicios", paquete.id_paquete, accion, actor)
+        _auditar(
+            sesion,
+            "paquete_servicios",
+            paquete.id_paquete,
+            accion,
+            actor,
+            detalle={"tarifa_id": tarifa_id, "cantidad": cantidad},
+        )
         return {"ok": True}
 
 
@@ -470,7 +491,14 @@ def guardar_cliente(datos, actor="sistema"):
         cliente.whatsapp = whatsapp or None
         cliente.email = email or None
         sesion.flush()
-        _auditar(sesion, "clientes", cliente.id_cliente, accion, actor)
+        _auditar(
+            sesion,
+            "clientes",
+            cliente.id_cliente,
+            accion,
+            actor,
+            detalle={"cliente": cliente.nombre},
+        )
         return {"id_cliente": cliente.id_cliente}
 
 
@@ -534,7 +562,14 @@ def guardar_itinerario(datos, actor="sistema"):
                 itinerario_id=itinerario.id_itinerario,
                 dia=dia, orden=1, descripcion=descripcion.strip()
             ))
-        _auditar(sesion, "itinerarios", itinerario.id_itinerario, accion, actor)
+        _auditar(
+            sesion,
+            "itinerarios",
+            itinerario.id_itinerario,
+            accion,
+            actor,
+            detalle={"nombre": itinerario.nombre, "dias": len(actividades)},
+        )
         return {"id": itinerario.id_itinerario}
 
 
@@ -643,7 +678,14 @@ def registrar_reserva(datos, actor="sistema"):
                 cantidad=p.cantidad,
                 precio_acordado=p.precio_estimado,
             ))
-        _auditar(sesion, "reservas", reserva.id_reserva, "crear", actor)
+        _auditar(
+            sesion,
+            "reservas",
+            reserva.id_reserva,
+            "crear",
+            actor,
+            detalle={"codigo": reserva.codigo_reserva, "destino": paquete.destino},
+        )
         return {"id": reserva.id_reserva, "codigo": reserva.codigo_reserva}
 
 
@@ -666,7 +708,18 @@ def estado_reserva(datos, actor="sistema"):
                 estado_nuevo=estado,
                 responsable=_actor(actor),
             ))
-            _auditar(sesion, "reservas", reserva.id_reserva, "estado", actor)
+            _auditar(
+                sesion,
+                "reservas",
+                reserva.id_reserva,
+                "estado",
+                actor,
+                detalle={
+                    "codigo": reserva.codigo_reserva,
+                    "estado_anterior": anterior,
+                    "estado_nuevo": estado,
+                },
+            )
         return {"id": reserva.id_reserva, "estado": estado}
 
 

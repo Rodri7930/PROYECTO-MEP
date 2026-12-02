@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Registro | Magic Experiences Perú</title>
+
+    <link rel="stylesheet" href="{% static 'ui/css/login.css' %}">
+</head>
+
+<body>
+    <main class="pantalla-login">
+        <section class="tarjeta-login tarjeta-registro">
+
+            <div class="contenedor-logo contenedor-logo-registro">
+                <img
+                    src="{% static 'ui/img/logo-completo.png' %}"
+                    alt="Magic Experiences Perú"
+                    class="logo-login"
+                >
+            </div>
+
+            <p class="descripcion-login">
+                Solicitud de acceso al sistema interno de reservas
+            </p>
+
+            {% if registro_exitoso %}
+            <div class="mensaje-exito-registro" role="status">
+                <strong>Solicitud enviada correctamente.</strong>
+                <p>
+                    Tu cuenta quedó registrada con rol de <strong>Asesor</strong> en estado
+                    <strong>pendiente de autorización</strong>. Un administrador deberá habilitarla
+                    antes de iniciar sesión.
+                </p>
+            </div>
+            {% endif %}
+
+            {% if error_registro %}
+            <p class="mensaje-login" role="alert">{{ error_registro }}</p>
+            {% endif %}
+
+            {% if not registro_exitoso %}
+            <form id="form-registro" method="post" action="/registro/" novalidate>
+                {% csrf_token %}
+
+                <div class="grupo-login">
+                    <label for="registro-nombre">{{ form.nombre_completo.label }}</label>
+                    {{ form.nombre_completo }}
+                    {% for error in form.nombre_completo.errors %}
+                    <p class="mensaje-login" role="alert">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="grupo-login">
+                    <label for="registro-usuario">{{ form.username.label }}</label>
+                    {{ form.username }}
+                    {% for error in form.username.errors %}
+                    <p class="mensaje-login" role="alert">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="grupo-login">
+                    <label for="registro-correo">{{ form.email.label }}</label>
+                    {{ form.email }}
+                    {% for error in form.email.errors %}
+                    <p class="mensaje-login" role="alert">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="grupo-login">
+                    <label for="registro-contrasena">{{ form.password1.label }}</label>
+                    {{ form.password1 }}
+                    {% for error in form.password1.errors %}
+                    <p class="mensaje-login" role="alert">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="grupo-login">
+                    <label for="registro-confirmacion">{{ form.password2.label }}</label>
+                    {{ form.password2 }}
+                    {% for error in form.password2.errors %}
+                    <p class="mensaje-login" role="alert">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                {% for error in form.non_field_errors %}
+                <p class="mensaje-login" role="alert">{{ error }}</p>
+                {% endfor %}
+
+                <button type="submit" class="boton-ingresar">
+                    Solicitar registro
+                </button>
+            </form>
+            {% endif %}
+
+            <a href="/login/" class="boton-registro" id="enlace-volver-login">
+                Volver al inicio de sesión
+            </a>
+
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,108 @@
+{% extends "ui/base.html" %}
+{% load static %}
+
+{% block titulo %}Panel del Líder | Magic Experiences Perú{% endblock %}
+
+{% block contenido %}
+<section class="pantalla-supervision">
+    <h1 class="titulo-pagina">Panel del Líder</h1>
+    <p class="descripcion-reservas">
+        Supervisión general e historial real de actividades del equipo en el sistema.
+    </p>
+
+    <div class="cuadricula-indicadores">
+        <article class="tarjeta tarjeta-indicador">
+            <span>Usuarios autorizados</span>
+            <strong id="kpi-usuarios">0</strong>
+        </article>
+        <article class="tarjeta tarjeta-indicador">
+            <span>Clientes registrados</span>
+            <strong id="kpi-clientes">0</strong>
+        </article>
+        <article class="tarjeta tarjeta-indicador">
+            <span>Reservas registradas</span>
+            <strong id="kpi-reservas">0</strong>
+        </article>
+        <article class="tarjeta tarjeta-indicador">
+            <span>Actividades recientes</span>
+            <strong id="kpi-actividades">0</strong>
+        </article>
+    </div>
+
+    <div class="tarjeta seccion-clientes">
+        <h2 class="subtitulo">Filtros de auditoría</h2>
+        <form id="form-filtros-lider" class="formulario-paquete">
+            <div class="cuadricula-filtros">
+                <div class="grupo-campo">
+                    <label for="filtro-auditoria-usuario">Usuario</label>
+                    <select class="campo-formulario" id="filtro-auditoria-usuario">
+                        <option value="">Todos los usuarios</option>
+                    </select>
+                </div>
+                <div class="grupo-campo">
+                    <label for="filtro-auditoria-fecha">Fecha</label>
+                    <input class="campo-formulario" type="date" id="filtro-auditoria-fecha">
+                </div>
+                <div class="grupo-campo">
+                    <label for="filtro-auditoria-modulo">Módulo</label>
+                    <select class="campo-formulario" id="filtro-auditoria-modulo">
+                        <option value="">Todos los módulos</option>
+                    </select>
+                </div>
+                <div class="grupo-campo">
+                    <label for="filtro-auditoria-accion">Tipo de acción</label>
+                    <select class="campo-formulario" id="filtro-auditoria-accion">
+                        <option value="">Todas las acciones</option>
+                    </select>
+                </div>
+            </div>
+            <div class="acciones-formulario">
+                <button type="submit" class="boton-principal">Aplicar filtros</button>
+                <button type="button" id="limpiar-filtros-lider" class="boton-secundario">
+                    Limpiar filtros
+                </button>
+            </div>
+        </form>
+        <p id="mensaje-panel-lider" class="errores-campo" role="alert" hidden></p>
+    </div>
+
+    <div class="tarjeta seccion-clientes">
+        <h2 class="subtitulo">Historial de actividades</h2>
+        <div class="contenedor-tabla">
+            <table id="tabla-auditoria-lider" class="tabla-trabajos">
+                <thead>
+                    <tr>
+                        <th>Usuario responsable</th>
+                        <th>Rol</th>
+                        <th>Acción realizada</th>
+                        <th>Módulo afectado</th>
+                        <th>ID registro</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Detalle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="8" class="tabla-vacia">
+                            Consultando actividades registradas...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <dialog id="modal-detalle-actividad" class="modal-itinerario">
+        <div class="contenido-modal-itinerario">
+            <h2 class="titulo-pagina">Detalle de actividad</h2>
+            <div id="contenido-detalle-actividad" class="resumen-itinerario"></div>
+            <div class="acciones-modal-itinerario">
+                <button type="button" id="cerrar-detalle-actividad">Cerrar</button>
+            </div>
+        </div>
+    </dialog>
+</section>
+
+<script src="{% static 'ui/js/panel_lider.js' %}" defer></script>
+{% endblock %}

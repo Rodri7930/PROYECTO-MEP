@@ -9,6 +9,7 @@ import logging
 from django.http import HttpResponseNotAllowed, JsonResponse
 
 from src.servicios import operaciones_web as servicio
+from src.servicios.gestion_usuarios import usuario_puede
 
 LOGGER = logging.getLogger(__name__)
 
@@ -25,11 +26,27 @@ def _body(request):
     return datos
 
 
-def _respuesta(request, lectura, escritura=None):
+def _respuesta(
+    request,
+    lectura,
+    escritura=None,
+    permiso_lectura="consultar_reservas",
+    permiso_escritura=None,
+):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "Inicie sesión para continuar."}, status=401)
     if request.method not in ({"GET", "POST"} if escritura else {"GET"}):
         return HttpResponseNotAllowed(["GET", "POST"] if escritura else ["GET"])
+    permiso = (
+        permiso_lectura
+        if request.method == "GET"
+        else (permiso_escritura or permiso_lectura)
+    )
+    if not usuario_puede(request.user, permiso):
+        return JsonResponse(
+            {"error": "No tienes permisos para realizar esta operación."},
+            status=403,
+        )
     try:
         if request.method == "GET":
             return JsonResponse(lectura(request))
@@ -53,6 +70,8 @@ def proveedores(request):
             r.GET.get("pasajeros"),
         )},
         servicio.alta_proveedor,
+        permiso_lectura="gestionar_proveedores",
+        permiso_escritura="gestionar_proveedores",
     )
 
 
@@ -61,6 +80,8 @@ def selecciones(request):
         request,
         lambda r: {"costos": servicio.calcular_costo(r.GET.get("paquete_id"))},
         servicio.seleccionar_proveedor,
+        permiso_lectura="cotizar_servicios",
+        permiso_escritura="cotizar_servicios",
     )
 
 
@@ -69,6 +90,8 @@ def clientes(request):
         request,
         lambda r: {"clientes": servicio.listar_clientes_totales()},
         servicio.guardar_cliente,
+        permiso_lectura="gestionar_clientes",
+        permiso_escritura="gestionar_clientes",
     )
 
 
@@ -77,6 +100,8 @@ def itinerarios(request):
         request,
         lambda r: {"itinerarios": servicio.listar_itinerarios()},
         servicio.guardar_itinerario,
+        permiso_lectura="gestionar_itinerarios",
+        permiso_escritura="gestionar_itinerarios",
     )
 
 
@@ -87,18 +112,27 @@ def reservas(request):
         return servicio.registrar_reserva(datos, actor)
 
     return _respuesta(
-        request, lambda r: {"reservas": servicio.listar_reservas()}, escritura
+        request,
+        lambda r: {"reservas": servicio.listar_reservas()},
+        escritura,
+        permiso_lectura="consultar_reservas",
+        permiso_escritura="gestionar_reservas",
     )
 
 
 def reportes(request):
-    return _respuesta(request, lambda r: {"indicadores": servicio.datos_reportes()})
+    return _respuesta(
+        request,
+        lambda r: {"indicadores": servicio.datos_reportes()},
+        permiso_lectura="ver_reportes",
+    )
 
 
 def catalogo(request):
     return _respuesta(
         request,
         lambda r: {"catalogo": servicio.catalogo_proveedores()},
+        permiso_lectura="gestionar_proveedores",
     )
 
 
@@ -107,4 +141,6 @@ def tipo_cambio(request):
         request,
         lambda r: {"tasas": servicio.listar_tipos_cambio()},
         servicio.guardar_tipo_cambio,
+        permiso_lectura="gestionar_proveedores",
+        permiso_escritura="gestionar_proveedores",
     )

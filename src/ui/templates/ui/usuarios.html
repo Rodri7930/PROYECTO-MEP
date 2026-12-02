@@ -1,0 +1,80 @@
+{% extends "ui/base.html" %}
+{% load static %}
+
+{% block titulo %}Administración de usuarios | Magic Experiences Perú{% endblock %}
+
+{% block contenido %}
+<section class="pantalla-supervision">
+    <h1 class="titulo-pagina">Administración de usuarios</h1>
+    <p class="descripcion-reservas">
+        Aprueba cuentas pendientes, asigna roles operativos y restablece accesos de forma segura.
+    </p>
+
+    <div class="tarjeta seccion-clientes">
+        <h2 class="subtitulo">Cuentas registradas</h2>
+        <p id="mensaje-usuarios-admin" role="status"></p>
+        <div class="contenedor-tabla">
+            <table id="tabla-usuarios-admin" class="tabla-trabajos">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Usuario</th>
+                        <th>Correo</th>
+                        <th>Estado</th>
+                        <th>Rol</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" class="tabla-vacia">
+                            Consultando usuarios registrados...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <dialog id="modal-clave-usuario" class="modal-itinerario">
+        <div class="contenido-modal-itinerario">
+            <h2 class="titulo-pagina">Restablecer acceso</h2>
+            <p id="texto-usuario-clave"></p>
+            <form id="form-restablecer-clave" class="formulario-paquete">
+                <input type="hidden" id="clave-usuario-id">
+                <div class="grupo-campo">
+                    <label for="clave-nueva">Nueva contraseña *</label>
+                    <input
+                        class="campo-formulario"
+                        type="password"
+                        id="clave-nueva"
+                        required
+                        minlength="8"
+                        autocomplete="new-password"
+                    >
+                </div>
+                <div class="grupo-campo">
+                    <label for="clave-confirmacion">Confirmar contraseña *</label>
+                    <input
+                        class="campo-formulario"
+                        type="password"
+                        id="clave-confirmacion"
+                        required
+                        minlength="8"
+                        autocomplete="new-password"
+                    >
+                </div>
+                <p id="error-modal-clave" class="errores-campo" role="alert" hidden></p>
+                <div class="acciones-formulario">
+                    <button type="submit" class="boton-principal">Guardar nueva contraseña</button>
+                    <button type="button" id="cerrar-modal-clave" class="boton-secundario">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+</section>
+
+<script src="{% static 'ui/js/usuarios_admin.js' %}" defer></script>
+{% endblock %}

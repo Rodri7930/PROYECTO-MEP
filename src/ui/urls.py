@@ -1,4 +1,4 @@
-﻿"""Rutas web de Magic Experiences PerÃº y API de operaciones persistentes."""
+"""Rutas web de Magic Experiences PerÃº y API de operaciones persistentes."""
 
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -11,9 +11,10 @@ from django.urls import path
 from src.infraestructura.database import obtener_sesion
 from src.infraestructura.repositories.tarifas import RepositorioTarifas
 from src.servicios.consulta_tarifas import comparar_tarifas
-from src.ui import api_operaciones
+from src.servicios.gestion_usuarios import ErrorUsuario, registrar_colaborador
+from src.ui import api_operaciones, api_supervision
 from src.ui.api_persistencia import api_clientes, api_paquetes
-from src.ui.forms import PaqueteForm, PersonalizarPaqueteForm
+from src.ui.forms import PaqueteForm, PersonalizarPaqueteForm, RegistroUsuarioForm
 
 
 def entrada(request):
@@ -76,13 +77,13 @@ def gestionar_reservas_view(request):
 
 def login_view(request):
     if request.method == "POST":
+        from django.contrib.auth import get_user_model
+
         usuario = (request.POST.get("usuario") or "").strip()
         clave = request.POST.get("contrasena") or ""
         autenticado = authenticate(request, username=usuario, password=clave)
+        modelo_usuario = get_user_model()
         if autenticado is None and "@" in usuario:
-            from django.contrib.auth import get_user_model
-
-            modelo_usuario = get_user_model()
             coincidencias = modelo_usuario.objects.filter(email__iexact=usuario)
             if coincidencias.count() == 1:
                 cuenta = coincidencias.first()
@@ -92,12 +93,60 @@ def login_view(request):
         if autenticado is not None and autenticado.is_active:
             login(request, autenticado)
             return redirect("/inicio/")
+
+        # Informar si la cuenta existe y está pendiente de aprobación administrativa.
+        candidato = modelo_usuario.objects.filter(username__iexact=usuario).first()
+        if candidato is None and "@" in usuario:
+            coincidencias = modelo_usuario.objects.filter(email__iexact=usuario)
+            if coincidencias.count() == 1:
+                candidato = coincidencias.first()
+        if (
+            candidato is not None
+            and not candidato.is_active
+            and candidato.check_password(clave)
+        ):
+            return render(request, "ui/login.html", {
+                "error_login": (
+                    "Tu cuenta está pendiente de autorización por un administrador."
+                )
+            }, status=403)
+
         return render(request, "ui/login.html", {
-            "error_login": "Usuario o contraseÃ±a incorrectos."
+            "error_login": "Usuario o contraseña incorrectos."
         }, status=401)
     if request.user.is_authenticated:
         return redirect("/inicio/")
     return render(request, "ui/login.html")
+
+
+def registro_view(request):
+    if request.user.is_authenticated:
+        return redirect("/inicio/")
+    if request.method == "POST":
+        form = RegistroUsuarioForm(request.POST)
+        if form.is_valid():
+            try:
+                registrar_colaborador(
+                    nombre_completo=form.cleaned_data["nombre_completo"],
+                    username=form.cleaned_data["username"],
+                    email=form.cleaned_data["email"],
+                    password=form.cleaned_data["password1"],
+                )
+                return render(
+                    request,
+                    "ui/registro.html",
+                    {"form": RegistroUsuarioForm(), "registro_exitoso": True},
+                    status=201,
+                )
+            except ErrorUsuario as exc:
+                return render(
+                    request,
+                    "ui/registro.html",
+                    {"form": form, "error_registro": str(exc)},
+                    status=400,
+                )
+        return render(request, "ui/registro.html", {"form": form}, status=400)
+    return render(request, "ui/registro.html", {"form": RegistroUsuarioForm()})
 
 
 def salir_view(request):
@@ -184,6 +233,12 @@ urlpatterns = [
     path("api/itinerarios/", api_operaciones.itinerarios, name="api_itinerarios"),
     path("api/reservas/", api_operaciones.reservas, name="api_reservas"),
     path("api/reportes/", api_operaciones.reportes, name="api_reportes"),
+    path(
+        "api/panel-lider/",
+        api_supervision.api_panel_lider,
+        name="api_panel_lider",
+    ),
+    path("api/usuarios/", api_supervision.api_usuarios, name="api_usuarios"),
     path("", entrada, name="entrada"),
     path("inicio/", inicio, name="inicio"),
     path("reservas/", reservas, name="reservas"),
@@ -198,6 +253,9 @@ urlpatterns = [
     path("proveedores/", proveedores_view, name="proveedores"),
     path("clientes/", clientes_view, name="clientes"),
     path("reportes/", reportes_view, name="reportes"),
+    path("panel-lider/", api_supervision.panel_lider_view, name="panel_lider"),
+    path("usuarios/", api_supervision.usuarios_view, name="usuarios_admin"),
     path("login/", login_view, name="login"),
+    path("registro/", registro_view, name="registro"),
     path("salir/", salir_view, name="salir"),
 ]

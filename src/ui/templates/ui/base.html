@@ -50,6 +50,20 @@
                 class="enlace-menu {% if request.path|slice:':10' == '/reportes/' %}activo{% endif %}">
                     Reportes
                 </a>
+
+                {% if puede_ver_panel_lider %}
+                <a href="/panel-lider/"
+                class="enlace-menu {% if request.path|slice:':13' == '/panel-lider/' %}activo{% endif %}">
+                    Panel del Líder
+                </a>
+                {% endif %}
+
+                {% if puede_gestionar_usuarios %}
+                <a href="/usuarios/"
+                class="enlace-menu {% if request.path|slice:':10' == '/usuarios/' %}activo{% endif %}">
+                    Usuarios
+                </a>
+                {% endif %}
             </nav>
 
         </aside>
@@ -61,7 +75,7 @@
 
                     <div class="usuario-informacion">
                         <strong>{% if request.user.is_authenticated %}{{ request.user.username }}{% else %}Invitado{% endif %}</strong>
-                        <small>Área de reservas</small>
+                        <small>{% if request.user.is_authenticated %}{{ mep_rol_etiqueta }}{% else %}Área de reservas{% endif %}</small>
                     </div>
                 </div>
 
