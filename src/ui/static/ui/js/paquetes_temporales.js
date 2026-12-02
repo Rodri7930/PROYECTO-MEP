@@ -490,7 +490,12 @@ if (formularioPersonalizar) {
             tipo.textContent = paquete.tipo;
 
             const estado = document.createElement("td");
-            estado.textContent = paquete.estado;
+            const textoEstado = paquete.estado || "En preparación";
+            const insignia = document.createElement("span");
+            insignia.className =
+                textoEstado === "En revisión" ? "estado-pendiente" : "estado-activo";
+            insignia.textContent = textoEstado;
+            estado.appendChild(insignia);
 
             const acciones = document.createElement("td");
 

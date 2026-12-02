@@ -11,10 +11,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("error-resumen").hidden = false;
         return;
     }
+    const DESTINOS_ETIQUETAS = {
+        cusco: "Cusco",
+        machu_picchu: "Machu Picchu",
+        valle_sagrado: "Valle Sagrado",
+        pisac: "Pisac",
+        ollantaytambo: "Ollantaytambo",
+    };
     const texto = (nombre, valor) => { document.getElementById(nombre).textContent = valor; };
     texto("resumen-nombre", paquete.nombre);
     texto("resumen-tipo", paquete.tipo);
-    texto("resumen-destino", paquete.destino);
+    texto("resumen-destino", DESTINOS_ETIQUETAS[paquete.destino] || paquete.destino);
     texto("resumen-duracion", `${paquete.duracion} días`);
     texto("resumen-pasajeros", paquete.pasajeros);
     texto("resumen-costo", paquete.costo_objetivo == null ? "No especificado" : `USD ${Number(paquete.costo_objetivo).toFixed(2)}`);
@@ -37,6 +44,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
         const datos = await window.mepApi(`/api/selecciones/?paquete_id=${encodeURIComponent(id)}`);
         const costo = document.createElement("p");
+        costo.className = "costo-resumen-total";
         costo.textContent = `Costo total estimado: USD ${datos.costos.costo_estimado.toFixed(2)}. ${datos.costos.advertencia}`;
         lista.after(costo);
     } catch (error) { console.warn(error); }
