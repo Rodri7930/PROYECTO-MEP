@@ -12,7 +12,7 @@ window.mepAviso = (mensaje, tipo = "exito") => {
     const esError = tipo === "error";
     modal.dataset.tipo = esError ? "error" : "exito";
     if (titulo) {
-        titulo.textContent = esError ? "Revisa los datos" : "Magic Experiences Perú";
+        titulo.textContent = esError ? "Verifica la información" : "Operación completada";
     }
     if (icono) {
         icono.textContent = esError ? "!" : "✓";

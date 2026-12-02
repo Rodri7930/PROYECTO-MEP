@@ -249,10 +249,24 @@ body {
 }
 
 .tarjetas-acceso .tarjeta {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    border-top: 3px solid var(--verde-titulo);
+}
+
+.tarjetas-acceso .tarjeta::before,
+.formulario-paquete::before,
+.tarjeta-indicador::before,
+.pantalla-supervision .tarjeta.seccion-clientes::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #103925 0%, #1c6b43 70%, #f28c28 100%);
 }
 
 .tarjetas-acceso .tarjeta:hover {
@@ -448,9 +462,10 @@ body {
 }
 
 .formulario-paquete {
+    position: relative;
+    overflow: hidden;
     background: var(--blanco);
     border: 1px solid var(--borde);
-    border-top: 3px solid var(--verde-titulo);
     border-radius: 16px;
     padding: 30px 32px;
     box-shadow: var(--sombra-tarjeta);
@@ -458,11 +473,14 @@ body {
 
 .tarjeta .formulario-paquete {
     border: none;
-    border-top: none;
     border-radius: 0;
     padding: 0;
     box-shadow: none;
     background: transparent;
+}
+
+.tarjeta .formulario-paquete::before {
+    display: none;
 }
 
 .fila-datos-paquete {
@@ -1754,11 +1772,12 @@ select.campo-formulario,
 }
 
 .tarjeta-indicador {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     gap: 8px;
     padding: 22px 24px;
-    border-top: 3px solid var(--verde-titulo);
 }
 
 .tarjeta-indicador span {
@@ -1816,7 +1835,8 @@ select.campo-formulario,
 }
 
 .pantalla-supervision .tarjeta.seccion-clientes {
-    border-top: 3px solid var(--verde-titulo);
+    position: relative;
+    overflow: hidden;
 }
 
 #mensaje-usuarios-admin:empty {
@@ -1895,53 +1915,85 @@ select.campo-formulario,
 
 /* MODAL CORPORATIVO DE AVISO (REEMPLAZA ALERT NATIVO) */
 
+@keyframes mepEntradaModal {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 .mep-modal-aviso {
+    position: relative;
+    overflow: hidden;
     width: min(92%, 440px);
     padding: 0;
-    border: 1px solid var(--borde);
-    border-top: 4px solid var(--verde-titulo);
+    border: 1px solid #d7e0da;
     border-radius: 18px;
     background: var(--blanco);
     color: var(--texto);
-    box-shadow: 0 24px 56px rgba(10, 32, 21, 0.24);
+    box-shadow: 0 24px 56px rgba(10, 32, 21, 0.24), 0 4px 14px rgba(0, 0, 0, 0.06);
 }
 
-.mep-modal-aviso[data-tipo="error"] {
-    border-top-color: #b42318;
+.mep-modal-aviso[open],
+.modal-itinerario[open] {
+    animation: mepEntradaModal 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mep-modal-aviso::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #103925 0%, #1c6b43 65%, #f28c28 100%);
+}
+
+.mep-modal-aviso[data-tipo="error"]::before {
+    background: linear-gradient(90deg, #b42318 0%, #dc2626 100%);
 }
 
 .mep-modal-aviso::backdrop {
-    background: rgba(11, 41, 26, 0.42);
+    background: rgba(11, 41, 26, 0.44);
     backdrop-filter: blur(4px);
 }
 
 .mep-aviso-contenido {
-    padding: 24px 26px;
+    padding: 0;
 }
 
 .mep-aviso-cabecera {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 12px;
+    padding: 24px 24px 0;
+    margin-bottom: 8px;
 }
 
 .mep-aviso-icono {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    background: #e8f5ec;
+    background: #e6f4eb;
+    border: 1px solid #c6e3d0;
+    box-shadow: 0 0 0 4px rgba(20, 83, 51, 0.06);
     color: var(--verde-titulo);
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 700;
     flex-shrink: 0;
 }
 
 .mep-modal-aviso[data-tipo="error"] .mep-aviso-icono {
     background: #fef2f2;
+    border-color: #fecaca;
+    box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.06);
     color: #b42318;
 }
 
@@ -1957,7 +2009,8 @@ select.campo-formulario,
 }
 
 .mep-aviso-texto {
-    margin: 0 0 22px;
+    margin: 0;
+    padding: 0 24px 22px 76px;
     font-size: 14.5px;
     line-height: 1.55;
     color: var(--texto-secundario);
@@ -1966,6 +2019,14 @@ select.campo-formulario,
 .mep-aviso-acciones {
     display: flex;
     justify-content: flex-end;
+    padding: 14px 24px;
+    background: #f6f9f7;
+    border-top: 1px solid #e7eee9;
+}
+
+.mep-aviso-acciones .boton-principal {
+    min-width: 116px;
+    padding: 10px 22px;
 }
 
 /* BARRA LATERAL AUTO-OCULTABLE EN ESCRITORIO */
