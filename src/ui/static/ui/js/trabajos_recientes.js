@@ -61,7 +61,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                 : "Comparar proveedores";
 
         const estado = document.createElement("td");
-        estado.textContent = paquete.estado || "En preparación";
+        const textoEstado = paquete.estado || "En preparación";
+        const insignia = document.createElement("span");
+        insignia.className =
+            textoEstado === "En revisión" ? "estado-pendiente" : "estado-activo";
+        insignia.textContent = textoEstado;
+        estado.appendChild(insignia);
 
         fila.append(nombre, proximaTarea, estado);
         cuerpo.appendChild(fila);

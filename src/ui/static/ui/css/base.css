@@ -288,6 +288,41 @@ body {
     margin: 0 0 24px;
 }
 
+.cabecera-tarjeta-inicio {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.cabecera-tarjeta-inicio h3 {
+    margin: 0;
+}
+
+.icono-tarjeta-inicio {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: #e8f5ec;
+    border: 1px solid #cce4d4;
+    color: var(--verde-titulo);
+    flex-shrink: 0;
+}
+
+.icono-tarjeta-acento {
+    background: #fff3e5;
+    border-color: #f7d9b6;
+    color: #c76207;
+}
+
+.icono-tarjeta-inicio svg {
+    width: 19px;
+    height: 19px;
+}
+
 .tarjeta .boton-principal {
     display: inline-block;
     text-decoration: none;
@@ -340,6 +375,18 @@ body {
 
 .tabla-trabajos tbody tr:not(.fila-detalle-proveedor):hover td {
     background: #f8fbf9;
+}
+
+.tabla-trabajos a {
+    color: var(--verde-titulo);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.15s ease;
+}
+
+.tabla-trabajos a:hover {
+    color: #0e3b24;
+    text-decoration: underline;
 }
 
 .tabla-vacia {
@@ -1589,8 +1636,14 @@ select.campo-formulario,
 .fondo-machu-picchu > .seccion-inicio > .subtitulo,
 .fondo-machu-picchu .pantalla-clientes > .titulo-pagina,
 .fondo-machu-picchu .pantalla-reportes > .titulo-pagina {
+    display: inline-block;
+    padding: 7px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.94);
+    box-shadow: 0 4px 14px rgba(16, 57, 37, 0.08);
     color: #0e3b24;
-    text-shadow: 0 1px 12px rgba(255, 255, 255, 0.96), 0 1px 2px rgba(255, 255, 255, 0.9);
 }
 
 /* LOGOTIPO EN MENÚ LATERAL */
