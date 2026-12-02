@@ -1292,49 +1292,154 @@ select.campo-formulario,
     }
 }
 
+.cabecera-impresion-reporte {
+    display: none;
+}
+
 /* REFACTOR - IMPRESIÓN DE REPORTES */
 
 @media print {
     @page {
         size: A4;
-        margin: 15mm;
+        margin: 12mm 14mm;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
 
     body {
         background: #ffffff !important;
-        color: #111111 !important;
+        color: #1b241f !important;
     }
 
-    body * {
-        visibility: hidden;
+    .menu-lateral,
+    .encabezado,
+    .tirador-menu,
+    .mep-modal-aviso,
+    #exportar-reservas-csv {
+        display: none !important;
     }
 
-    .pantalla-reportes,
-    .pantalla-reportes * {
-        visibility: visible;
+    .aplicacion,
+    .area-principal,
+    .contenido,
+    .fondo-machu-picchu {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        background-image: none !important;
+        box-shadow: none !important;
     }
 
     .pantalla-reportes {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        margin: 0;
-        padding: 0;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .cabecera-impresion-reporte {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+        border-bottom: 2.5px solid #145333;
+    }
+
+    .cabecera-impresion-marca {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .logo-impresion-marco {
+        width: 112px;
+        height: 46px;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .logo-impresion {
+        display: block;
+        width: 112px;
+        height: auto;
+    }
+
+    .cabecera-impresion-marca strong {
+        display: block;
+        color: #103925;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .cabecera-impresion-marca span {
+        display: block;
+        color: #4b5b52;
+        font-size: 11px;
+    }
+
+    .etiqueta-impresion {
+        display: inline-block;
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: #edf5f0;
+        border: 1px solid #c5dccd;
+        color: #145333;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
     }
 
     .pantalla-reportes .titulo-pagina {
-        color: #17633c !important;
-        font-size: 22px;
-        margin-bottom: 18px;
+        display: none !important;
     }
 
     .pantalla-reportes .seccion-reportes {
         background: #ffffff !important;
-        border: none;
-        box-shadow: none;
-        padding: 0;
-        margin-bottom: 18px;
+        border: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        margin-bottom: 14px !important;
+    }
+
+    .pantalla-reportes .titulo-grupo {
+        font-size: 11px !important;
+        color: #145333 !important;
+        margin: 0 0 8px !important;
+        padding-bottom: 4px;
+        border-bottom: 1px solid #e0e8e3;
+    }
+
+    #resumen-reportes-reales {
+        margin: 0;
+        padding: 9px 13px;
+        border-radius: 8px;
+        background: #edf5f0 !important;
+        border: 1px solid #c8dfd1;
+        border-left: 4px solid #145333;
+        color: #103925 !important;
+        font-size: 11.5px;
+        font-weight: 600;
+    }
+
+    #contador-reportes {
+        font-size: 11px;
+        margin: 0 0 8px;
+        color: #4b5b52 !important;
     }
 
     .pantalla-reportes .seccion-reportes:first-of-type,
@@ -1344,33 +1449,102 @@ select.campo-formulario,
         display: none !important;
     }
 
+    .listado-reportes {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+    }
+
     .reporte-paquete {
-        border: 1px solid #cccccc;
-        border-radius: 6px;
-        margin-bottom: 12px;
+        border: 1px solid #cfdcd4 !important;
+        border-radius: 8px !important;
+        margin-bottom: 0 !important;
         break-inside: avoid;
+        page-break-inside: avoid;
+        background: #ffffff !important;
     }
 
     .reporte-paquete summary {
-        background: #edf8f0 !important;
-        color: #111111 !important;
-        font-weight: bold;
+        background: #edf5f0 !important;
+        color: #103925 !important;
+        padding: 7px 11px !important;
+        font-size: 11.5px !important;
+        font-weight: 700;
+        border-bottom: 1px solid #d5e3da;
+    }
+
+    .estado-reporte {
+        font-size: 10px !important;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 1px solid #c5dccd;
+        color: #145333 !important;
+        white-space: nowrap;
     }
 
     .detalle-reporte {
-        padding: 12px;
+        padding: 8px 11px !important;
     }
 
-    .detalle-reporte p,
-    .detalle-reporte li {
-        color: #111111 !important;
-        font-size: 12px;
-        line-height: 1.5;
+    .detalle-reporte p {
+        color: #1b241f !important;
+        font-size: 10.5px !important;
+        line-height: 1.4 !important;
+        margin: 3px 0 !important;
     }
 
     .detalle-reporte h3 {
-        color: #17633c !important;
-        font-size: 14px;
+        color: #145333 !important;
+        font-size: 11px !important;
+        margin: 7px 0 4px !important;
+    }
+
+    .detalle-reporte ul {
+        margin: 0;
+        padding-left: 16px;
+    }
+
+    .detalle-reporte li {
+        color: #1b241f !important;
+        font-size: 10px !important;
+        line-height: 1.35 !important;
+        margin-bottom: 2px !important;
+    }
+
+    .pantalla-reportes .contenedor-tabla {
+        margin-top: 6px !important;
+        border: 1px solid #cfdcd4 !important;
+        border-radius: 8px !important;
+        overflow: visible !important;
+    }
+
+    #tabla-reportes-reservas thead {
+        display: table-header-group;
+        background: #edf5f0 !important;
+    }
+
+    #tabla-reportes-reservas th {
+        padding: 7px 9px !important;
+        font-size: 10.5px !important;
+        color: #145333 !important;
+        border-bottom: 1px solid #c8dfd1 !important;
+    }
+
+    #tabla-reportes-reservas td {
+        padding: 6px 9px !important;
+        font-size: 10.5px !important;
+        color: #1b241f !important;
+        border-top: 1px solid #e6ede9 !important;
+    }
+
+    #tabla-reportes-reservas tbody tr:nth-child(even) td {
+        background: #f8fbf9 !important;
+    }
+
+    #tabla-reportes-reservas tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
     }
 }
 

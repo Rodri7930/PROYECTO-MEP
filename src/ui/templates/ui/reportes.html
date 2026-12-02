@@ -6,6 +6,18 @@
 
 {% block contenido %}
 <section class="pantalla-reportes">
+    <div class="cabecera-impresion-reporte" aria-hidden="true">
+        <div class="cabecera-impresion-marca">
+            <span class="logo-impresion-marco">
+                <img src="{% static 'ui/img/logo-completo.png' %}" alt="" class="logo-impresion">
+            </span>
+            <div>
+                <strong>Reporte Operativo</strong>
+                <span>Gestión de paquetes turísticos y reservas</span>
+            </div>
+        </div>
+        <span class="etiqueta-impresion">Documento interno</span>
+    </div>
     <h1 class="titulo-pagina">Reportes</h1>
 
     <div class="tarjeta seccion-reportes">
