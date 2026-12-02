@@ -424,9 +424,14 @@ body {
 .seccion-inicio,
 .seccion-reservas,
 .pantalla-clientes,
-.pantalla-reportes,
-.pantalla-supervision {
+.pantalla-reportes {
     max-width: 1160px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.pantalla-supervision {
+    max-width: 1280px;
     margin-left: auto;
     margin-right: auto;
 }
@@ -1594,31 +1599,124 @@ select.campo-formulario,
     font-weight: 700;
 }
 
-.estado-activo {
-    display: inline-block;
-    padding: 4px 11px;
+.estado-activo,
+.estado-pendiente {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
     border-radius: 999px;
-    background: #e8f5ec;
-    color: #145333;
     font-size: 12px;
     font-weight: 600;
+    white-space: nowrap;
+}
+
+.estado-activo::before,
+.estado-pendiente::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+.estado-activo {
+    background: #e8f5ec;
+    border: 1px solid #c5e3ce;
+    color: #145333;
 }
 
 .estado-pendiente {
-    display: inline-block;
-    padding: 4px 11px;
-    border-radius: 999px;
     background: #fff3e5;
+    border: 1px solid #f7d6b0;
     color: #a94f00;
-    font-size: 12px;
-    font-weight: 600;
 }
 
 .acciones-tabla-usuario {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 8px;
     align-items: center;
+    white-space: nowrap;
+}
+
+.pantalla-supervision .tarjeta.seccion-clientes {
+    border-top: 3px solid var(--verde-titulo);
+}
+
+#mensaje-usuarios-admin:empty {
+    display: none;
+}
+
+#mensaje-usuarios-admin:not(:empty) {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #edf8f0;
+    border: 1px solid #bfe0ca;
+    color: #145333;
+}
+
+#mensaje-usuarios-admin.errores-campo:not(:empty) {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b42318;
+}
+
+#tabla-usuarios-admin th,
+#tabla-usuarios-admin td,
+#tabla-auditoria-lider th,
+#tabla-auditoria-lider td {
+    padding: 13px 14px;
+    font-size: 13.5px;
+    vertical-align: middle;
+}
+
+#tabla-usuarios-admin td:first-child {
+    font-weight: 600;
+}
+
+#tabla-usuarios-admin td:nth-child(3) {
+    max-width: 240px;
+    overflow-wrap: anywhere;
+    color: var(--texto-secundario);
+}
+
+#tabla-usuarios-admin td:nth-child(5) {
+    min-width: 162px;
+}
+
+#tabla-usuarios-admin select.campo-formulario {
+    min-width: 146px;
+    width: 100%;
+    height: 36px;
+    min-height: 36px;
+    padding: 6px 34px 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 9px;
+}
+
+#tabla-usuarios-admin select.campo-formulario:disabled {
+    opacity: 0.8;
+    cursor: not-allowed;
+    background-color: #eef2ef;
+    color: #4b5b52;
+}
+
+#tabla-usuarios-admin .boton-tabla,
+#tabla-auditoria-lider .boton-tabla {
+    padding: 7px 12px;
+    font-size: 12.5px;
+    border-radius: 8px;
+    line-height: 1.25;
+    box-shadow: none;
+}
+
+#tabla-auditoria-lider td:nth-child(6),
+#tabla-auditoria-lider td:nth-child(7) {
+    white-space: nowrap;
 }
 
 /* MODAL CORPORATIVO DE AVISO (REEMPLAZA ALERT NATIVO) */
