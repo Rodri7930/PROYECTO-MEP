@@ -8,8 +8,21 @@
     <link rel="stylesheet" href="{% static 'ui/css/base.css' %}">
 </head>
 <body>
-    <div class="aplicacion">
-        <aside class="menu-lateral">
+    <div class="aplicacion" id="mep-aplicacion">
+        <script>if (sessionStorage.getItem("mep_barra_oculta") === "1") { document.getElementById("mep-aplicacion")?.classList.add("barra-oculta"); }</script>
+        <aside class="menu-lateral" id="mep-menu-lateral">
+            <button
+                type="button"
+                class="tirador-menu"
+                id="mep-tirador-menu"
+                aria-label="Mostrar u ocultar menú lateral"
+                aria-expanded="false"
+                title="Menú principal"
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 6 15 12 9 18"/>
+                </svg>
+            </button>
             <div class="marca">
                 <a href="/inicio/" class="enlace-logo" aria-label="Ir al inicio">
                     <span class="logo-marco">

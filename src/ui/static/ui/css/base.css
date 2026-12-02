@@ -1696,6 +1696,77 @@ select.campo-formulario,
     justify-content: flex-end;
 }
 
+/* BARRA LATERAL AUTO-OCULTABLE EN ESCRITORIO */
+
+.tirador-menu {
+    display: none;
+}
+
+@media (min-width: 701px) {
+    .menu-lateral {
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+    }
+
+    .area-principal {
+        transition: margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .aplicacion.barra-oculta .menu-lateral {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 256px;
+        transform: translateX(-244px);
+        box-shadow: 2px 0 12px rgba(10, 32, 21, 0.14);
+        z-index: 40;
+    }
+
+    .aplicacion.barra-oculta .area-principal {
+        margin-left: 12px;
+    }
+
+    .aplicacion.barra-oculta .tirador-menu {
+        position: absolute;
+        top: 22px;
+        right: -24px;
+        width: 24px;
+        height: 52px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-left: none;
+        border-radius: 0 10px 10px 0;
+        background: linear-gradient(180deg, #103925 0%, #14452c 100%);
+        color: #ffffff;
+        cursor: pointer;
+        box-shadow: 4px 4px 14px rgba(10, 32, 21, 0.20);
+        transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .aplicacion.barra-oculta .tirador-menu:hover {
+        background: #175436;
+        color: #f59532;
+    }
+
+    .aplicacion.barra-oculta .tirador-menu svg {
+        width: 15px;
+        height: 15px;
+        transition: transform 0.22s ease;
+    }
+
+    .aplicacion.barra-oculta.barra-abierta .menu-lateral {
+        transform: translateX(0);
+        box-shadow: 12px 0 36px rgba(10, 32, 21, 0.28);
+    }
+
+    .aplicacion.barra-oculta.barra-abierta .tirador-menu svg {
+        transform: rotate(180deg);
+    }
+}
+
 @media (max-width: 1000px) {
     .cuadricula-indicadores {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1711,6 +1782,12 @@ select.campo-formulario,
         width: 100%;
         min-height: auto;
         padding: 18px 16px;
+        position: relative;
+        transform: none;
+    }
+
+    .tirador-menu {
+        display: none;
     }
 
     .menu-lateral .marca {
