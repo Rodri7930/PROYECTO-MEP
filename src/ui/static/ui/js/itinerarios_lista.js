@@ -14,18 +14,27 @@ document.addEventListener("DOMContentLoaded", async () => {
             machu_picchu: "Machu Picchu",
             cusco: "Cusco",
             valle_sagrado: "Valle Sagrado",
+            ollantaytambo: "Ollantaytambo",
+            pisac: "Pisac",
             lima: "Lima",
             arequipa: "Arequipa",
             puno: "Puno"
         };
+        const formatearDestino = (clave) => {
+            if (!clave) return "Cusco";
+            if (nombresDestino[clave]) return nombresDestino[clave];
+            return String(clave).replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+        };
         itinerarios.forEach(it => {
-            const destinoTexto = nombresDestino[it.destino] || it.destino;
+            const destinoTexto = formatearDestino(it.destino);
             const articulo = document.createElement("article");
             articulo.className = "tarjeta-itinerario";
             const detalle = document.createElement("div");
             detalle.className = "detalle-itinerario";
             const nombre = document.createElement("h2");
             nombre.textContent = it.nombre;
+            const pie = document.createElement("div");
+            pie.className = "pie-itinerario";
             const destino = document.createElement("p");
             destino.className = "meta-itinerario";
             destino.textContent = `${destinoTexto} · ${it.duracion} días`;
@@ -51,7 +60,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 if (!it.actividades.length) interior.textContent = texto;
                 dialogo.showModal();
             });
-            detalle.append(nombre, destino, boton);
+            pie.append(destino, boton);
+            detalle.append(nombre, pie);
             articulo.appendChild(detalle);
             contenedor.appendChild(articulo);
         });
