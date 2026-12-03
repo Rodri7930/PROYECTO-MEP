@@ -1918,8 +1918,8 @@ select.campo-formulario.selector-estado-reserva {
     }
 
     .logo-impresion-marco {
-        width: 112px;
-        height: 46px;
+        width: 148px;
+        height: 58px;
         overflow: hidden;
         display: inline-flex;
         align-items: center;
@@ -1929,8 +1929,11 @@ select.campo-formulario.selector-estado-reserva {
 
     .logo-impresion {
         display: block;
-        width: 112px;
-        height: auto;
+        width: 146px;
+        height: 146px;
+        max-width: none;
+        object-fit: contain;
+        flex-shrink: 0;
     }
 
     .cabecera-impresion-marca strong {
@@ -1940,7 +1943,7 @@ select.campo-formulario.selector-estado-reserva {
         font-weight: 700;
     }
 
-    .cabecera-impresion-marca span {
+    .cabecera-impresion-marca > div span {
         display: block;
         color: #4b5b52;
         font-size: 11px;
@@ -1966,6 +1969,8 @@ select.campo-formulario.selector-estado-reserva {
     .pantalla-reportes .seccion-reportes {
         background: #ffffff !important;
         border: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
         box-shadow: none !important;
         backdrop-filter: none !important;
         padding: 0 !important;
@@ -2021,6 +2026,7 @@ select.campo-formulario.selector-estado-reserva {
         color: #4b5b52 !important;
     }
 
+    .pantalla-reportes .seccion-filtros-reportes,
     .pantalla-reportes .seccion-reportes:first-of-type,
     .pantalla-reportes .filtros-reportes,
     .pantalla-reportes .acciones-reportes,
