@@ -10,7 +10,16 @@ document.addEventListener("DOMContentLoaded", async () => {
             contenedor.appendChild(mensaje);
             return;
         }
+        const nombresDestino = {
+            machu_picchu: "Machu Picchu",
+            cusco: "Cusco",
+            valle_sagrado: "Valle Sagrado",
+            lima: "Lima",
+            arequipa: "Arequipa",
+            puno: "Puno"
+        };
         itinerarios.forEach(it => {
+            const destinoTexto = nombresDestino[it.destino] || it.destino;
             const articulo = document.createElement("article");
             articulo.className = "tarjeta-itinerario";
             const detalle = document.createElement("div");
@@ -18,7 +27,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             const nombre = document.createElement("h2");
             nombre.textContent = it.nombre;
             const destino = document.createElement("p");
-            destino.textContent = `${it.destino} · ${it.duracion} días`;
+            destino.className = "meta-itinerario";
+            destino.textContent = `${destinoTexto} · ${it.duracion} días`;
             const boton = document.createElement("button");
             boton.type = "button";
             boton.className = "boton-principal boton-itinerario";
@@ -33,7 +43,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 interior.appendChild(titulo);
                 it.actividades.forEach(a => {
                     const parrafo = document.createElement("p");
-                    parrafo.textContent = `Día ${a.dia}: ${a.descripcion}`;
+                    const etiquetaDia = document.createElement("strong");
+                    etiquetaDia.textContent = `Día ${a.dia}: `;
+                    parrafo.append(etiquetaDia, document.createTextNode(a.descripcion));
                     interior.appendChild(parrafo);
                 });
                 if (!it.actividades.length) interior.textContent = texto;

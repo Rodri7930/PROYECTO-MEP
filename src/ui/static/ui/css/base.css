@@ -258,6 +258,10 @@ body {
 
 .tarjetas-acceso .tarjeta::before,
 .formulario-paquete::before,
+.formulario-personalizar::before,
+.tarjeta.seccion-clientes::before,
+.tarjeta-itinerario::before,
+.pantalla-reportes .seccion-reportes::before,
 .tarjeta-indicador::before,
 .pantalla-supervision .tarjeta.seccion-clientes::before {
     content: "";
@@ -267,6 +271,14 @@ body {
     right: 0;
     height: 3px;
     background: linear-gradient(90deg, #103925 0%, #1c6b43 70%, #f28c28 100%);
+}
+
+.tarjeta > .subtitulo {
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e7eee9;
+    color: var(--verde-titulo);
+    font-size: 18px;
 }
 
 .tarjetas-acceso .tarjeta:hover {
@@ -498,7 +510,8 @@ body {
 
 /* FORMULARIO NUEVO PAQUETE Y FORMULARIOS GENERALES */
 
-.seccion-formulario {
+.seccion-formulario,
+.pantalla-personalizar {
     max-width: 1080px;
     margin: 0 auto;
 }
@@ -529,7 +542,8 @@ body {
     margin-bottom: 20px;
 }
 
-.formulario-paquete {
+.formulario-paquete,
+.formulario-personalizar {
     position: relative;
     overflow: hidden;
     background: rgba(255, 255, 255, 0.95);
@@ -538,6 +552,23 @@ body {
     border-radius: 16px;
     padding: 30px 32px;
     box-shadow: var(--sombra-tarjeta);
+}
+
+.fila-personalizacion {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 22px;
+    margin-bottom: 20px;
+}
+
+.fila-personalizacion .grupo-campo {
+    margin-bottom: 0;
+}
+
+.texto-opcional {
+    font-size: 12px;
+    font-weight: 500;
+    color: #5f7066;
 }
 
 .tarjeta .formulario-paquete {
@@ -593,7 +624,8 @@ body {
 }
 
 @media (max-width: 700px) {
-    .fila-datos-paquete {
+    .fila-datos-paquete,
+    .fila-personalizacion {
         grid-template-columns: 1fr;
     }
 }
@@ -614,7 +646,10 @@ body {
     color: #d35400;
 }
 
-.campo-formulario {
+.campo-formulario,
+.formulario-personalizar input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+.formulario-personalizar select,
+.formulario-personalizar textarea {
     width: 100%;
     min-height: 44px;
     box-sizing: border-box;
@@ -629,12 +664,23 @@ body {
     transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
+.campo-formulario[readonly] {
+    background: #edf3ef;
+    color: #35473d;
+    border-color: #d4e0d8;
+    font-weight: 600;
+    cursor: default;
+}
+
 input.campo-formulario,
-select.campo-formulario {
+select.campo-formulario,
+.formulario-personalizar input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+.formulario-personalizar select {
     height: 44px;
 }
 
 select.campo-formulario,
+.formulario-personalizar select,
 .pantalla-reportes select {
     appearance: none;
     -webkit-appearance: none;
@@ -646,15 +692,23 @@ select.campo-formulario,
     cursor: pointer;
 }
 
-.campo-formulario::placeholder {
+.campo-formulario::placeholder,
+.formulario-personalizar input::placeholder,
+.formulario-personalizar textarea::placeholder {
     color: #77857d;
 }
 
-.campo-formulario:hover {
+.campo-formulario:hover,
+.formulario-personalizar input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):hover,
+.formulario-personalizar select:hover,
+.formulario-personalizar textarea:hover {
     border-color: #bac8bf;
 }
 
-.campo-formulario:focus {
+.campo-formulario:focus,
+.formulario-personalizar input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):focus,
+.formulario-personalizar select:focus,
+.formulario-personalizar textarea:focus {
     outline: none;
     background: var(--blanco);
     border-color: var(--verde-titulo);
@@ -668,7 +722,9 @@ select.campo-formulario,
     max-width: 260px;
 }
 
-.control-cantidad .campo-formulario {
+.control-cantidad .campo-formulario,
+.formulario-personalizar .control-cantidad .campo-formulario {
+    width: auto;
     flex: 1;
     min-width: 0;
     text-align: center;
@@ -736,15 +792,127 @@ select.campo-formulario,
 
 #mensaje-proveedores-admin,
 #mensaje-reservas-reales,
-#mensaje-usuarios-admin {
+#mensaje-usuarios-admin,
+#mensaje-clientes,
+#mensaje-itinerario {
     margin-top: 14px;
-    font-size: 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+#mensaje-proveedores-admin:empty,
+#mensaje-reservas-reales:empty,
+#mensaje-clientes:empty,
+#mensaje-itinerario:empty {
+    display: none;
+}
+
+#mensaje-proveedores-admin:not(:empty),
+#mensaje-reservas-reales:not(:empty),
+#mensaje-clientes:not(:empty) {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #edf8f0;
+    border: 1px solid #bfe0ca;
+    color: #145333;
+}
+
+#mensaje-itinerario:not(:empty) {
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b42318;
+}
+
+.insignia-suave,
+.insignia-temporada {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.insignia-suave {
+    background: #edf5f0;
+    border: 1px solid #d1e3d7;
+    color: #145333;
+}
+
+.insignia-temporada {
+    background: #f4f6f5;
+    border: 1px solid #dce3de;
+    color: #3d4d44;
+}
+
+.selector-estado-reserva,
+.estado-reserva {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.estado-reserva {
+    padding: 4px 11px;
+    border: 1px solid transparent;
+}
+
+select.campo-formulario.selector-estado-reserva {
+    width: auto;
+    min-width: 142px;
+    height: 36px;
+    min-height: 36px;
+    padding: 5px 34px 5px 12px;
+    border-radius: 999px;
+}
+
+.selector-estado-reserva[data-estado="confirmada"],
+.estado-reserva[data-estado="confirmada"] {
+    background-color: #e8f5ec;
+    border-color: #bfe0ca;
+    color: #145333;
+}
+
+.selector-estado-reserva[data-estado="pendiente"],
+.estado-reserva[data-estado="pendiente"] {
+    background-color: #fff3e5;
+    border-color: #f7d6b0;
+    color: #a94f00;
+}
+
+.selector-estado-reserva[data-estado="cancelada"],
+.estado-reserva[data-estado="cancelada"] {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: #b42318;
+}
+
+#tabla-proveedores td:first-child,
+#tabla-reservas-reales td:first-child,
+#tabla-reportes-reservas td:first-child {
     font-weight: 600;
     color: var(--verde-titulo);
 }
 
+#tabla-proveedores td:last-child,
+#tabla-reservas-reales td:nth-child(5),
+#tabla-reportes-reservas td:last-child {
+    font-weight: 700;
+    color: #103925;
+    white-space: nowrap;
+}
+
 @media (max-width: 600px) {
-    .formulario-paquete {
+    .formulario-paquete,
+    .formulario-personalizar {
         padding: 20px;
     }
 
@@ -770,6 +938,9 @@ select.campo-formulario,
 }
 
 .tarjeta-itinerario {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(220, 227, 222, 0.9);
@@ -796,19 +967,37 @@ select.campo-formulario,
 }
 
 .detalle-itinerario {
-    padding: 22px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px 24px 22px;
 }
 
 .detalle-itinerario h2 {
     color: var(--verde-titulo);
     font-size: 18px;
-    margin: 0 0 14px;
+    line-height: 1.35;
+    margin: 0 0 12px;
 }
 
 .detalle-itinerario p {
     color: var(--texto);
     font-size: 14px;
-    margin: 0 0 10px;
+    margin: 0 0 14px;
+}
+
+.detalle-itinerario .meta-itinerario {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #edf5f0;
+    border: 1px solid #d5e6db;
+    color: #145333;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 18px;
 }
 
 .detalle-itinerario .duracion-itinerario {
@@ -819,8 +1008,10 @@ select.campo-formulario,
 
 .boton-itinerario {
     display: inline-block;
-    padding: 8px 14px;
-    font-size: 13px;
+    margin-top: auto;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
 }
@@ -832,11 +1023,24 @@ select.campo-formulario,
 }
 
 .enlace-nuevo-itinerario {
-    display: inline-block;
-    margin-top: 8px;
-    color: var(--verde-titulo);
-    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 8px 15px;
+    border-radius: 10px;
+    background: #eef2ef;
+    border: 1px solid #cfd9d2;
+    color: #1f2d25;
+    text-decoration: none;
+    font-size: 13.5px;
     font-weight: 600;
+    transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.enlace-nuevo-itinerario:hover {
+    background: #e3ebe6;
+    border-color: #b9c8be;
 }
 
 @media (max-width: 850px) {
@@ -871,14 +1075,26 @@ select.campo-formulario,
 }
 
 .modal-itinerario {
-    width: min(90%, 560px);
+    position: relative;
+    overflow: hidden;
+    width: min(90%, 580px);
     max-height: 85vh;
     padding: 0;
-    border: 1px solid var(--borde);
+    border: 1px solid #d7e0da;
     border-radius: 18px;
     background: var(--blanco);
     color: var(--texto);
-    box-shadow: 0 20px 48px rgba(10, 32, 21, 0.24);
+    box-shadow: 0 24px 56px rgba(10, 32, 21, 0.24), 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.modal-itinerario::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #103925 0%, #1c6b43 65%, #f28c28 100%);
 }
 
 .modal-itinerario::backdrop {
@@ -887,7 +1103,9 @@ select.campo-formulario,
 }
 
 .contenido-modal-itinerario {
-    padding: 24px;
+    padding: 26px 26px 22px;
+    max-height: 85vh;
+    overflow-y: auto;
 }
 
 .contenido-modal-itinerario .titulo-pagina {
@@ -929,22 +1147,46 @@ select.campo-formulario,
 
 .acciones-modal-itinerario {
     display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
     justify-content: flex-start;
     margin-top: 20px;
 }
 
-.acciones-modal-itinerario button {
-    background: var(--blanco);
-    color: #333333;
-    border: 1px solid #d5ded8;
+.acciones-modal-itinerario button:not(.boton-principal) {
+    background: #eef2ef;
+    color: #1f2d25;
+    border: 1px solid #cfd9d2;
     border-radius: 10px;
     padding: 10px 18px;
     font-weight: 600;
     cursor: pointer;
 }
 
-.acciones-modal-itinerario button:hover {
-    background: #f3f6f4;
+.acciones-modal-itinerario button:not(.boton-principal):hover {
+    background: #e3ebe6;
+}
+
+#texto-usuario-clave {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #f6f9f7;
+    border: 1px solid #e1ebe4;
+    border-left: 4px solid #145333;
+    color: #1f2d25;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 0 0 18px;
+}
+
+#modal-clave-usuario .errores-campo:not([hidden]),
+#mensaje-panel-lider:not([hidden]) {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b42318;
+    margin: 0 0 14px;
 }
 
 @media (max-width: 600px) {
@@ -958,21 +1200,41 @@ select.campo-formulario,
 .resumen-itinerario h2 {
     color: var(--verde-titulo);
     font-size: 20px;
-    margin: 0 0 20px;
+    margin: 0 0 18px;
 }
 
-.resumen-itinerario p {
+.resumen-itinerario p,
+#contenido-detalle-actividad p {
     color: var(--texto);
     font-size: 14px;
-    line-height: 1.6;
-    margin: 0 0 14px;
+    line-height: 1.55;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #f6f9f7;
+    border: 1px solid #e1ebe4;
+    border-left: 4px solid #145333;
+    margin: 0 0 10px;
 }
 
-.resumen-itinerario p strong {
+.resumen-itinerario p strong,
+#contenido-detalle-actividad p strong {
     color: var(--verde-titulo);
 }
 
 /* REFACTOR - FORMULARIO NUEVO ITINERARIO */
+
+#actividades-itinerario .grupo-campo {
+    background: #f7faf8;
+    border: 1px solid #e1ebe4;
+    border-left: 4px solid #145333;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+}
+
+#actividades-itinerario .grupo-campo textarea {
+    background: #ffffff;
+}
 
 .fila-datos-itinerario {
     display: grid;
@@ -1116,6 +1378,29 @@ select.campo-formulario,
     gap: 18px;
 }
 
+.cuadricula-filtros .grupo-campo {
+    margin-bottom: 0;
+}
+
+.seccion-comparacion .formulario-paquete .acciones-formulario {
+    margin-top: 22px;
+}
+
+#resultados-comparacion #mensaje-comparacion {
+    display: table;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid #dce6df;
+    border-left: 4px solid #f28c28;
+    color: #1f2d25;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    margin: 0 0 16px;
+}
+
 .seccion-resultados {
     margin-top: 20px;
 }
@@ -1189,32 +1474,70 @@ select.campo-formulario,
 /* REFACTOR - TABLA DE COMPARACIÓN */
 
 .seccion-resultados .tabla-trabajos thead {
-    background: #f4f8f5;
+    background: linear-gradient(180deg, #edf4ef 0%, #e4efe8 100%);
 }
 
 .seccion-resultados .tabla-trabajos th {
-    color: #54695d;
-    font-size: 13px;
+    color: var(--verde-titulo);
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
 }
 
 .seccion-resultados .tabla-trabajos tbody tr:not(.fila-detalle-proveedor) {
-    background: #f2faf4;
+    background: #ffffff;
 }
 
 .seccion-resultados .tabla-trabajos td {
-    padding: 15px 14px;
+    padding: 15px 16px;
     font-size: 14px;
 }
 
+.seccion-resultados .tabla-trabajos td:nth-child(2) {
+    font-weight: 600;
+}
+
+.seccion-resultados .tabla-trabajos td:nth-child(4) {
+    font-weight: 700;
+    color: #103925;
+    white-space: nowrap;
+}
+
+.seccion-resultados .tabla-trabajos td:last-child:not([colspan]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.seccion-resultados .tabla-trabajos td:last-child input[type="number"] {
+    height: 36px;
+    padding: 4px 8px;
+    border: 1px solid #cfd9d2;
+    border-radius: 9px;
+    background: #f6f8f7;
+    color: #103925;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    text-align: center;
+}
+
 .seccion-resultados .tabla-trabajos td .boton-secundario {
-    display: inline-block;
-    background: #ffffff;
-    color: #111111;
-    border: 1px solid #d5ded8;
-    border-radius: 10px;
-    padding: 8px 12px;
+    display: inline-flex;
+    align-items: center;
+    background: #eef2ef;
+    color: #1f2d25;
+    border: 1px solid #cfd9d2;
+    border-radius: 9px;
+    height: 36px;
+    padding: 0 14px;
     font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
+    white-space: nowrap;
+}
+
+.seccion-resultados .tabla-trabajos td .boton-secundario:hover {
+    background: #e3ebe6;
 }
 
 .seccion-resultados .tabla-trabajos td .boton-secundario:disabled {
@@ -1234,13 +1557,21 @@ select.campo-formulario,
 /* PANTALLA CLIENTES */
 
 .seccion-clientes {
+    position: relative;
+    overflow: hidden;
     padding: 26px 28px;
     margin-bottom: 24px;
 }
 
 .descripcion-clientes {
     color: var(--texto-secundario);
+    margin-bottom: 20px;
+}
+
+.pantalla-clientes #form-cliente {
+    padding-bottom: 24px;
     margin-bottom: 22px;
+    border-bottom: 1px solid #e3ebe6;
 }
 
 .pantalla-clientes .grupo-campo {
@@ -1250,27 +1581,38 @@ select.campo-formulario,
 
 .pantalla-clientes #buscar-cliente {
     width: 100%;
-    background: #f6f8f7;
+    height: 44px;
+    background-color: #f6f8f7;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6d62' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 14px center;
+    background-size: 16px 16px;
     border: 1px solid #d5ded8;
     border-radius: 10px;
-    padding: 12px 14px;
+    padding: 10px 14px 10px 40px;
     color: #111111;
     font-size: 14px;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
 .pantalla-clientes #buscar-cliente:focus {
     outline: none;
-    background: var(--blanco);
+    background-color: var(--blanco);
     border-color: var(--verde-titulo);
     box-shadow: 0 0 0 3px rgba(20, 83, 51, 0.14);
 }
 
 .contador-clientes {
-    color: var(--texto-secundario);
-    font-size: 14px;
-    font-weight: 500;
-    margin: 12px 0;
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: #edf5f0;
+    border: 1px solid #d5e6db;
+    color: var(--verde-titulo);
+    font-size: 13px;
+    font-weight: 600;
+    margin: 4px 0 16px;
 }
 
 .pantalla-clientes .contenedor-tabla {
@@ -1283,7 +1625,13 @@ select.campo-formulario,
 
 .pantalla-clientes .tabla-trabajos th {
     color: var(--verde-titulo);
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
     text-align: left;
+}
+
+.pantalla-clientes .tabla-trabajos td:first-child {
+    font-weight: 600;
 }
 
 .pantalla-clientes .tabla-trabajos a {
@@ -1299,8 +1647,42 @@ select.campo-formulario,
 /* PANTALLA REPORTES */
 
 .pantalla-reportes .seccion-reportes {
+    position: relative;
+    overflow: hidden;
     padding: 26px 28px;
     margin-bottom: 22px;
+}
+
+.indicadores-reporte-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+}
+
+.kpi-reporte {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #f6f9f7;
+    border: 1px solid #dfe8e2;
+}
+
+.kpi-reporte span {
+    color: #5b6d62;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.kpi-reporte strong {
+    color: #103925;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
 }
 
 .filtros-reportes {
@@ -1339,9 +1721,16 @@ select.campo-formulario,
 }
 
 #contador-reportes {
-    color: var(--texto-secundario);
-    font-size: 14px;
-    margin: 12px 0 18px;
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: #edf5f0;
+    border: 1px solid #d5e6db;
+    color: var(--verde-titulo);
+    font-size: 13px;
+    font-weight: 600;
+    margin: 4px 0 18px;
 }
 
 .listado-reportes {
@@ -1377,13 +1766,18 @@ select.campo-formulario,
 }
 
 .estado-reporte {
-    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #edf8f0;
+    border: 1px solid #cce4d4;
+    font-size: 12.5px;
     color: var(--verde-titulo);
     font-weight: 600;
 }
 
 .detalle-reporte {
     padding: 18px;
+    border-top: 1px solid #e6eee9;
     color: #222222;
 }
 
@@ -1408,8 +1802,18 @@ select.campo-formulario,
     font-weight: 600;
 }
 
+@media (max-width: 900px) {
+    .indicadores-reporte-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 700px) {
     .filtros-reportes {
+        grid-template-columns: 1fr;
+    }
+
+    .indicadores-reporte-grid {
         grid-template-columns: 1fr;
     }
 }
@@ -1546,16 +1950,39 @@ select.campo-formulario,
         border-bottom: 1px solid #e0e8e3;
     }
 
+    .pantalla-reportes .seccion-reportes::before {
+        display: none !important;
+    }
+
     #resumen-reportes-reales {
         margin: 0;
-        padding: 9px 13px;
-        border-radius: 8px;
-        background: #edf5f0 !important;
-        border: 1px solid #c8dfd1;
-        border-left: 4px solid #145333;
+        padding: 0;
+        border: none;
+        background: transparent !important;
         color: #103925 !important;
-        font-size: 11.5px;
-        font-weight: 600;
+    }
+
+    .indicadores-reporte-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .kpi-reporte {
+        background: #f5f9f6 !important;
+        border: 1px solid #c8dfd1 !important;
+        padding: 8px 11px !important;
+        border-radius: 8px !important;
+    }
+
+    .kpi-reporte span {
+        font-size: 9px !important;
+        color: #4b5b52 !important;
+    }
+
+    .kpi-reporte strong {
+        font-size: 15px !important;
+        color: #103925 !important;
     }
 
     #contador-reportes {
@@ -1705,9 +2132,11 @@ select.campo-formulario,
 .fondo-machu-picchu .pantalla-supervision > .descripcion-reservas,
 .fondo-machu-picchu .seccion-reservas > .descripcion-reservas,
 .fondo-machu-picchu .cabecera-formulario .descripcion-formulario,
+.fondo-machu-picchu .pantalla-personalizar .descripcion-formulario,
 .fondo-machu-picchu .seccion-formulario > .descripcion-formulario,
 .fondo-machu-picchu .cabecera-comparacion .descripcion-formulario,
 .fondo-machu-picchu .cabecera-comparacion > a,
+.fondo-machu-picchu .cabecera-comparacion > p:first-child,
 .fondo-machu-picchu .nota-itinerarios {
     display: table;
     padding: 7px 14px;
@@ -1719,9 +2148,17 @@ select.campo-formulario,
     color: #1f2d25;
 }
 
-.fondo-machu-picchu .cabecera-comparacion > a {
+.fondo-machu-picchu .cabecera-comparacion > a,
+.fondo-machu-picchu .cabecera-comparacion > p:first-child {
     color: var(--verde-titulo);
-    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 14px;
+}
+
+.fondo-machu-picchu .cabecera-comparacion > #informacion-paquete {
+    font-weight: 600;
+    color: #103925;
 }
 
 .fondo-machu-picchu .tarjeta .titulo-pagina,

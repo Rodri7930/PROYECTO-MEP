@@ -18,15 +18,25 @@ document.addEventListener("DOMContentLoaded", async () => {
             clientes.clientes.forEach(c => cliente.add(new Option(c.nombre, c.id_cliente)));
             paquetes.paquetes.forEach(p => paquete.add(new Option(p.nombre, p.id)));
             cuerpo.replaceChildren();
+            if (!reservas.reservas.length) {
+                const vacia = cuerpo.insertRow().insertCell();
+                vacia.colSpan = 6;
+                vacia.className = "tabla-vacia";
+                vacia.textContent = "Todavía no hay reservas registradas.";
+            }
             reservas.reservas.forEach(r => {
                 const fila = cuerpo.insertRow();
                 [r.codigo, r.cliente, r.destino, r.fecha_inicio,
                     `USD ${r.monto_total.toFixed(2)}`].forEach(x => fila.insertCell().textContent = x);
                 const ultima = fila.insertCell();
                 const selector = document.createElement("select");
+                selector.className = "campo-formulario selector-estado-reserva";
                 ["pendiente", "confirmada", "cancelada"].forEach(e => selector.add(new Option(e, e)));
                 selector.value = r.estado;
+                selector.dataset.estado = r.estado;
                 selector.addEventListener("change", async () => {
+                    const previo = selector.dataset.estado || r.estado;
+                    selector.dataset.estado = selector.value;
                     try {
                         await window.mepApi("/api/reservas/", {
                             accion: "estado", reserva_id: r.id, estado: selector.value
@@ -34,7 +44,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                         mensaje.textContent = "Estado actualizado.";
                     } catch (error) {
                         mensaje.textContent = error.message;
-                        selector.value = r.estado;
+                        selector.value = previo;
+                        selector.dataset.estado = previo;
                     }
                 });
                 ultima.appendChild(selector);

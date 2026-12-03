@@ -14,8 +14,19 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
             datos.catalogo.forEach(p => {
                 const fila = cuerpo.insertRow();
-                [p.proveedor, p.categoria, p.servicio, p.temporada,
-                    `${p.moneda} ${p.precio.toFixed(2)}`].forEach(valor => fila.insertCell().textContent = valor);
+                fila.insertCell().textContent = p.proveedor;
+                const tdCat = fila.insertCell();
+                const badgeCat = document.createElement("span");
+                badgeCat.className = "insignia-suave";
+                badgeCat.textContent = p.categoria;
+                tdCat.appendChild(badgeCat);
+                fila.insertCell().textContent = p.servicio;
+                const tdTemp = fila.insertCell();
+                const badgeTemp = document.createElement("span");
+                badgeTemp.className = "insignia-temporada";
+                badgeTemp.textContent = p.temporada;
+                tdTemp.appendChild(badgeTemp);
+                fila.insertCell().textContent = `${p.moneda} ${p.precio.toFixed(2)}`;
             });
         } catch (error) { mensaje.textContent = error.message; }
     }

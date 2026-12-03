@@ -286,10 +286,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         reservas.forEach(r => {
             const fila = cuerpo.insertRow();
-            [r.codigo, r.cliente, r.destino, r.fecha_inicio, r.estado,
-                `USD ${Number(r.monto_total).toFixed(2)}`].forEach(x => {
+            [r.codigo, r.cliente, r.destino, r.fecha_inicio].forEach(x => {
                 fila.insertCell().textContent = x;
             });
+            const celdaEstado = fila.insertCell();
+            const badgeEstado = document.createElement("span");
+            badgeEstado.className = "estado-reserva";
+            badgeEstado.dataset.estado = r.estado;
+            badgeEstado.textContent = r.estado;
+            celdaEstado.appendChild(badgeEstado);
+            fila.insertCell().textContent = `USD ${Number(r.monto_total).toFixed(2)}`;
         });
     }
     document.getElementById("exportar-reservas-csv")?.addEventListener("click", () => {
@@ -322,7 +328,23 @@ document.addEventListener("DOMContentLoaded", () => {
             const resumen = document.getElementById("resumen-reportes-reales");
             if (resumen) {
                 const valores = indicadores.indicadores;
-                resumen.textContent = `Clientes: ${valores.clientes} · Reservas: ${valores.reservas} · Confirmadas: ${valores.confirmadas} · Itinerarios: ${valores.itinerarios}`;
+                resumen.replaceChildren();
+                resumen.classList.add("indicadores-reporte-grid");
+                [
+                    ["Clientes", valores.clientes],
+                    ["Reservas", valores.reservas],
+                    ["Confirmadas", valores.confirmadas],
+                    ["Itinerarios", valores.itinerarios]
+                ].forEach(([etiqueta, total]) => {
+                    const tarjeta = document.createElement("div");
+                    tarjeta.className = "kpi-reporte";
+                    const span = document.createElement("span");
+                    span.textContent = etiqueta;
+                    const strong = document.createElement("strong");
+                    strong.textContent = String(total ?? 0);
+                    tarjeta.append(span, strong);
+                    resumen.appendChild(tarjeta);
+                });
             }
             mostrarReportes();
         } catch (error) { contador.textContent = error.message; }

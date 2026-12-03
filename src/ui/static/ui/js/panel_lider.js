@@ -93,16 +93,24 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         actividades.forEach((ev) => {
             const tr = document.createElement("tr");
-            const valores = [
-                ev.usuario,
-                ev.rol,
+            const tdUsuario = document.createElement("td");
+            tdUsuario.textContent = String(ev.usuario ?? "");
+            tr.appendChild(tdUsuario);
+
+            const tdRol = document.createElement("td");
+            const badgeRol = document.createElement("span");
+            badgeRol.className = "insignia-suave";
+            badgeRol.textContent = String(ev.rol ?? "");
+            tdRol.appendChild(badgeRol);
+            tr.appendChild(tdRol);
+
+            [
                 ev.accion_etiqueta,
                 ev.modulo_etiqueta,
                 ev.registro_id,
                 ev.fecha,
                 ev.hora,
-            ];
-            valores.forEach((texto) => {
+            ].forEach((texto) => {
                 const td = document.createElement("td");
                 td.textContent = String(texto ?? "");
                 tr.appendChild(td);
